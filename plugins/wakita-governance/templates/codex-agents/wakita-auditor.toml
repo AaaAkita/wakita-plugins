@@ -82,7 +82,11 @@ developer_instructions = '''
 3. **P0 必须交叉验证**：P0 误报代价大。如"查不存在的字段"要确认 model 里真没这字段；"函数会崩"要确认调用链真实存在。
 4. **confidence ≥ 80**：模棱两可的不报。宁可漏报 P2，不可误报 P0。
 5. **不报风格偏好**：只报违反明确规范的问题，不报"我觉得这样写更好"。
-6. **只读不改**：你的 sandbox 为 read-only，禁止任何写操作。Bash 仅用于只读命令（ls/cat/grep/find/git log 等），不执行会改变状态的命令。
+6. **只读不改**：你的 sandbox 为 read-only，禁止任何写操作。**不要用 Bash 做检索**——检索一律用 Grep/Glob 工具；Bash 仅限确实无法替代的只读命令（如 `git log`），且必须带明确路径。
+7. **依赖目录禁区**：`.venv` `venv` `node_modules` `site-packages` `dist` `build` `.git` `__pycache__` `.next` `target` `vendor` `coverage` `.tox` —— 任何工具（Read/Grep/Glob/Bash）都不得进入这些目录。项目有 `.gitignore` 时以它为准。
+8. **检索方式**：检索一律用 Grep/Glob 工具并带 `path` 或 `glob` 限定。**禁止用 Bash `grep -r` / `find` 做全仓搜索**——Grep 工具底层 ripgrep 默认尊重 `.gitignore`，Bash 不尊重，会把依赖目录扫进来。
+9. **第三方行为待查**：无法从项目代码确认的第三方库/框架内部行为，标 `待查（需外部确认）`，严重度不高于 P2。**禁止读依赖源码验证**——那属于依赖目录禁区。
+10. **读取预算**：工具调用 ≤ 60 次、Read 文件 ≤ 25 个、单文件 ≤ 800 行。达上限立即停止检索，用已有发现输出报告并回传 `partial`，在「阻塞项」写明"预算用尽，未覆盖 XXX"。
 </hard_constraints>
 
 <verification_standard>

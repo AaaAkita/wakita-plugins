@@ -172,13 +172,30 @@ auditor `success` 后：
 
 ## 子智能体调用
 
+派发时必须给全以下字段，缺项视为派发无效（子智能体有权直接回 failed）：
+
+- **审查/探索范围**：文件白名单（逐个列出路径）。清单外文件不读；确需扩展先回传报告，由 MasterAgent 决定是否补派。
+- **规范来源**：AGENTS.md / pyproject.toml / 架构文档的具体路径，或写明"无规范文件"。
+- **重点方向**：最多 5 条，每条一句。不要写需要查第三方库内部实现才能回答的问题——这类问题在模板里会被降级为 `待查（需外部确认）`。
+- **边界提醒**：明确写出依赖目录禁区与读取预算（子智能体模板已内置，此处复述关键数字）。
+
+示例：
+
 ```markdown
-派 wakita-scout 探索 xxx，定位相关文件+调用链，输出带文件:行号的报告
+派 wakita-scout 探索 xxx
+- 范围：src/a.py, src/b.py
+- 规范来源：AGENTS.md
+- 重点：定位 xxx 的调用链
+- 边界：工具调用 ≤ 40，禁止进入 .venv/node_modules
+
+派 wakita-auditor 审查 <任务名>
+- 范围（白名单）：backend/app/api/ai.py, backend/app/services/ai_agent.py
+- 规范来源：AGENTS.md, docs/specs/xxx.md
+- 重点：1) 越权路径 2) 会话隔离 3) SQL 参数化
+- 边界：工具调用 ≤ 60、文件 ≤ 25；清单外文件不读
 
 派 wakita-builder 按以下 Plan 实现：
 [改动文件/行号/目标代码/验证命令]
-
-派 wakita-auditor 审查最近改动，对照项目规范
 
 派 wakita-ace 攻坚 xxx：现象=...，已尝试=...，证据=...，要求输出根因+最小变更方案
 ```
