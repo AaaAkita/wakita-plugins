@@ -14,17 +14,14 @@ from pathlib import Path
 _PROTECT_FILE = Path(__file__).resolve().parent / "rules.protected.json"
 
 # 默认保护文件（lock 命令追加的会合并进来）
-DEFAULT_PROTECTED_FILES = [
-    ".env",
-    ".env.local",
-    ".env.production",
-    "package-lock.json",
-    "yarn.lock",
-    "pnpm-lock.yaml",
-    ".git/config",
-    ".git/HEAD",
-    ".gitignore",
-]
+#
+# v2.9.0 起清空默认清单：此前默认拦截 .env / .env.local / .env.production /
+# package-lock.json / yarn.lock / pnpm-lock.yaml / .git/config / .git/HEAD /
+# .gitignore 的 Edit/Write，实测会挡住正常运维（改 .gitignore 加排除项、
+# 调整 lock 文件等），且这些文件本身已由 git 历史与 mimosa 安全扫描覆盖。
+# 保护能力保留：仍可用 /lock <路径> 把单个文件加入 rules.protected.json，
+# load_protected_files() 会把它与默认清单合并后生效。
+DEFAULT_PROTECTED_FILES = []
 
 # 危险命令黑名单：每条 = (正则, 阻断原因)
 # 正则对命令字符串做 re.search（大小写不敏感）

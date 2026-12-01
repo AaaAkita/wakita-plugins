@@ -25,7 +25,8 @@ python -c "import sys; sys.path.insert(0, '${CLAUDE_PLUGIN_ROOT}/hooks'); from r
 ## 说明
 
 - 保护清单存储在 `hooks/rules.protected.json`（被 .gitignore 排除，仅本地生效）。
-- 默认保护文件见 `rules.py` 的 `DEFAULT_PROTECTED_FILES`（.env、lock 文件、.git 配置等）。
+- **v2.9.0 起默认保护清单为空**（`rules.py` 的 `DEFAULT_PROTECTED_FILES = []`）。此前默认拦截的 `.env` / `.env.local` / `.env.production` / `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` / `.git/config` / `.git/HEAD` / `.gitignore` 已全部解除——这些文件由 git 历史与 mimosa 安全扫描覆盖，hook 层重复拦截会挡住正常运维。
+- 保护能力保留：用 `/lock <路径>` 显式加锁，写入 `rules.protected.json` 后由 `load_protected_files()` 合并生效。
 - 解锁需手动编辑 `rules.protected.json` 删除对应条目。
 
 ## 示例

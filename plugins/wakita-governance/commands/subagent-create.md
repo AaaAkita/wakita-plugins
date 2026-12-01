@@ -140,6 +140,16 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/inject-agent-model.py" --provider <key> --
 >
 > 如需回滚：把 `~/.zcode/agents/` 下对应 `.bak` 覆盖回 `.md` 即可。
 
+### 5. 只读校验漂移（--verify）
+
+排查"agent 未按模板生效"的第一手段：
+
+```bash
+python "${CLAUDE_PLUGIN_ROOT}/scripts/inject-agent-model.py" --verify
+```
+
+只读校验 `~/.zcode/agents/` 下的 agent 是否与模板渲染结果一致，输出每个文件的 `state`（`in_sync` / `drifted` / `missing` / `unreadable`）以及漂移时的缺失字段（`missing_frontmatter` / `extra_frontmatter`，检测 `model` / `thoughtLevel` / `maxTurns`）。有漂移时退出码为 1，便于脚本化判断。
+
 ## 直连模式
 
 用户已在别处查过 provider/model，可直接传参跳过选择：

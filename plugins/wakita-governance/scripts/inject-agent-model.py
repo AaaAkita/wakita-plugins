@@ -298,6 +298,122 @@ def target_state(target_path: Path, content: bytes) -> str:
         return "unreadable"
 
 
+# ----------------------------- drift verification -----------------------------
+FRONTMATTER_KEYS = ("model", "thoughtLevel", "maxTurns")
+
+
+def _frontmatter_keys(text: str) -> set[str]:
+    """Return which of FRONTMATTER_KEYS appear as `^key:` inside the frontmatter.
+
+    Only the region between the opening and closing `---` fences is inspected,
+    so body lines that happen to start with these keys are ignored.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return set()
+    keys: set[str] = set()
+    for ln in lines[1:]:
+        if ln.strip() == "---":
+            break
+        for key in FRONTMATTER_KEYS:
+            if re.match(rf"^{key}:", ln):
+                keys.add(key)
+    return keys
+
+
+def _frontmatter_tools(text: str) -> list[str] | None:
+    """Return the `tools:` list from the frontmatter, or None when absent.
+
+    `tools:` is a YAML block sequence (`tools:` followed by `  - Name` lines),
+    so it cannot be detected by the `^key:` scan used for scalar keys. Only the
+    region between the opening and closing `---` fences is inspected.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    tools: list[str] | None = None
+    collecting = False
+    for ln in lines[1:]:
+        if ln.strip() == "---":
+            break
+        if collecting:
+            m = re.match(r"^\s+-\s+(\S+)\s*$", ln)
+            if m:
+                tools.append(m.group(1))
+                continue
+            # First non-item line ends the block sequence.
+            break
+        if re.match(r"^tools:\s*$", ln):
+            tools = []
+            collecting = True
+    return tools
+
+
+def verify_agents(rendered: dict[str, bytes]) -> dict:
+    """Read-only comparison of ~/.zcode/agents/ files against rendered templates.
+
+    Never writes files. A file absent from `rendered` (template render failed)
+    is reported as `unreadable`. Returns the report body used by --verify.
+    """
+    agents = []
+    summary = {"in_sync": 0, "drifted": 0, "missing": 0, "unreadable": 0}
+    for af in AGENT_FILES:
+        entry = {
+            "file": af,
+            "state": "unreadable",
+            "missing_frontmatter": [],
+            "extra_frontmatter": [],
+            "tools_added": [],
+            "tools_removed": [],
+        }
+        content = rendered.get(af)
+        target = USER_AGENTS_DIR / af
+        if content is None:
+            entry["reason"] = "template render failed"
+        elif not target.is_file():
+            entry["state"] = "missing"
+        else:
+            try:
+                user_bytes = target.read_bytes()
+            except OSError as e:
+                entry["reason"] = str(e)
+            else:
+                if user_bytes == content:
+                    entry["state"] = "in_sync"
+                else:
+                    entry["state"] = "drifted"
+                    user_text = user_bytes.decode("utf-8", errors="replace")
+                    tpl_text = content.decode("utf-8", errors="replace")
+                    user_keys = _frontmatter_keys(user_text)
+                    tpl_keys = _frontmatter_keys(tpl_text)
+                    entry["missing_frontmatter"] = [
+                        k for k in FRONTMATTER_KEYS if k in tpl_keys and k not in user_keys
+                    ]
+                    entry["extra_frontmatter"] = [
+                        k for k in FRONTMATTER_KEYS if k in user_keys and k not in tpl_keys
+                    ]
+                    # tools 白名单是框架级强制项：模板删掉的工具若用户文件仍有，
+                    # 说明该 agent 实际运行时仍能调用（如 auditor 仍可用 Bash）。
+                    user_tools = _frontmatter_tools(user_text)
+                    tpl_tools = _frontmatter_tools(tpl_text)
+                    if user_tools is not None and tpl_tools is not None:
+                        entry["tools_added"] = [
+                            t for t in user_tools if t not in tpl_tools
+                        ]
+                        entry["tools_removed"] = [
+                            t for t in tpl_tools if t not in user_tools
+                        ]
+        summary[entry["state"]] += 1
+        agents.append(entry)
+
+    return {
+        "target_dir": str(USER_AGENTS_DIR),
+        "agents": agents,
+        "summary": summary,
+        "hint": "有漂移时重跑 /subagent-create --apply 重新生成（会先备份 .bak）",
+    }
+
+
 # ----------------------------- main -----------------------------
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -311,6 +427,8 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="List all usable providers and models (enabled + non-empty API key), human-readable, then exit")
     parser.add_argument("--json", action="store_true", help="List all usable providers and models as JSON, then exit (for slash command)")
     parser.add_argument("--all", action="store_true", help="Include disabled/no-key providers in --list/--json output")
+    parser.add_argument("--verify", action="store_true",
+                        help="只读校验 ~/.zcode/agents/ 下的 agent 是否与模板渲染结果一致，有漂移时退出码 1")
     parser.add_argument("--apply", action="store_true", help="Actually write the files; without this flag only a dry-run plan is printed")
     args = parser.parse_args()
 
@@ -341,6 +459,29 @@ def main() -> int:
     if args.list:
         list_providers(providers, include_disabled=args.all)
         return 0
+
+    # ---- read-only drift verification: --verify ----
+    # Placed before provider/model validation: verify only compares content,
+    # so it must not fail just because the default provider is unavailable.
+    if args.verify:
+        if not TEMPLATES_DIR.is_dir():
+            err(f"templates dir not found: {TEMPLATES_DIR}")
+            return 1
+        provider_enc = args.provider.replace(":", "%3A")
+        model_value = f"custom:{provider_enc}:{args.model}"
+        rendered: dict[str, bytes] = {}
+        for af in AGENT_FILES:
+            tpl = TEMPLATES_DIR / af
+            if not tpl.is_file():
+                err(f"template not found: {tpl}")
+                continue
+            try:
+                rendered[af] = render_agent(tpl, model_value, args.thought_level or None)
+            except (OSError, ValueError) as e:
+                err(f"cannot render {af}: {e}")
+        report = {"verify": True, **verify_agents(rendered)}
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["summary"]["in_sync"] == len(AGENT_FILES) else 1
 
     # ----------------------------- sanity: provider/model non-empty -----------------------------
     if not args.provider or not args.model:

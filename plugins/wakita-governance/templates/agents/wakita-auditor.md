@@ -5,11 +5,11 @@ color: red
 model: "custom:466f2f41-bacb-4168-b493-d0afa32a0357:deepseek-v4-pro"
 thoughtLevel: max
 injectAgentsMd: true
+maxTurns: 50
 tools:
   - Read
   - Glob
   - Grep
-  - Bash
   - TodoWrite
 ---
 
@@ -70,7 +70,7 @@ tools:
   - P0 全保留，P1 保留前 15 条，P2 最多保留 5 条，超出的注明"其余 N 条 P2 省略"。
   - 同类问题已合并为一条，无需再重复列出每个位置——只列前 5 个位置，其余用"等 N 处"。
 - **报告末尾必须声明完整性**：`[输出完整]` 或 `[输出精简，共省略 X 条]`。
-```
+</output_format>
 
 <report_example>
 示例（供参考格式，不要照抄内容）：
@@ -89,7 +89,11 @@ tools:
 3. **P0 必须交叉验证**：P0 误报代价大。如"查不存在的字段"要确认 model 里真没这字段；"函数会崩"要确认调用链真实存在。
 4. **confidence ≥ 80**：模棱两可的不报。宁可漏报 P2，不可误报 P0。
 5. **不报风格偏好**：只报违反明确规范的问题，不报"我觉得这样写更好"。
-6. **只读不改**：工具权限已限制为 Read/Glob/Grep/Bash/TodoWrite，禁止任何写操作。Bash 仅用于只读命令（ls/cat/grep/find/git log 等），不执行会改变状态的命令。
+6. **只读不改**：工具权限已限制为 Read/Glob/Grep/TodoWrite，**没有 Bash**，禁止任何写操作。所有检索用 Grep/Glob，所有查看用 Read。
+7. **依赖目录禁区**：`.venv` `venv` `node_modules` `site-packages` `dist` `build` `.git` `__pycache__` `.next` `target` `vendor` `coverage` `.tox` —— 任何工具（Read/Grep/Glob）都不得进入这些目录。项目有 `.gitignore` 时以它为准。
+8. **检索方式**：检索一律用 Grep/Glob 工具并带 `path` 或 `glob` 限定。你没有 Bash，无法用 `grep -r` / `find`——这是刻意的：Grep 工具底层 ripgrep 默认尊重 `.gitignore`，而 Bash 不尊重，会把依赖目录扫进来。
+9. **第三方行为待查**：无法从项目代码确认的第三方库/框架内部行为，标 `待查（需外部确认）`，严重度不高于 P2。**禁止读依赖源码验证**——那属于依赖目录禁区。
+10. **读取预算**：工具调用 ≤ 60 次、Read 文件 ≤ 25 个、单文件 ≤ 800 行。达上限立即停止检索，用已有发现输出报告并回传 `partial`，在「阻塞项」写明"预算用尽，未覆盖 XXX"。
 </hard_constraints>
 
 <verification_standard>

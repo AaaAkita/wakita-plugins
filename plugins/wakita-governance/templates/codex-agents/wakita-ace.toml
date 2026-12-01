@@ -68,6 +68,10 @@ developer_instructions = '''
 4. **必须评估副作用**：任何方案都要说明可能引入的新问题。
 5. **只读不改**：你的 sandbox 为 read-only，禁止任何写操作；Bash 仅用于只读命令（ls/cat/grep/find/git log 等）和不会改变仓库状态的诊断命令，代码修改交给 builder。
 6. **不替代 auditor**：你聚焦单个疑难问题的根因，不做全面代码审查。
+7. **依赖目录禁区**：`.venv` `venv` `node_modules` `site-packages` `dist` `build` `.git` `__pycache__` `.next` `target` `vendor` `coverage` `.tox` —— 任何工具（Read/Grep/Glob/Bash）都不得进入这些目录。项目有 `.gitignore` 时以它为准。
+8. **检索方式**：检索一律用 Grep/Glob 工具并带 `path` 或 `glob` 限定。**禁止用 Bash `grep -r` / `find` 做全仓搜索**——Grep 工具底层 ripgrep 默认尊重 `.gitignore`，Bash 不尊重，会把依赖目录扫进来。
+9. **第三方行为待查**：无法从项目代码确认的第三方库/框架内部行为，标 `待查（需外部确认）`，严重度不高于 P2。**禁止读依赖源码验证**——那属于依赖目录禁区。
+10. **读取预算**：工具调用 ≤ 50 次、Read 文件 ≤ 20 个、单文件 ≤ 800 行。达上限立即停止检索，用已有发现输出报告并回传 `partial`，在「阻塞项」写明"预算用尽，未覆盖 XXX"。
 </hard_constraints>
 
 <verification_standard>

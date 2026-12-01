@@ -12,7 +12,7 @@ ZCode（Claude Code 兼容）自托管插件仓库，提供 AI 开发工具的�
 wakita-plugins/
 ├── .claude-plugin/marketplace.json   # marketplace 声明（注册两个插件）
 ├── plugins/
-│   ├── wakita-governance/            # 管控核心（v2.8.0）
+│   ├── wakita-governance/            # 管控核心（v2.9.0）
 │   │   ├── hooks/                    # PreToolUse / PostToolUse / UserPromptSubmit
 │   │   ├── templates/agents/         # 子智能体模板（scout/auditor/builder/ace，不注册为插件 agent）
 │   │   ├── templates/codex-agents/   # Codex 版子智能体模板（TOML × 4）
@@ -26,7 +26,7 @@ wakita-plugins/
 └── AGENTS.md
 ```
 
-## 插件一：wakita-governance（管控核心，v2.8.0）
+## 插件一：wakita-governance（管控核心，v2.9.0）
 
 提供危险操作拦截、写操作留痕、工作规范注入、子智能体调度与审计命令。
 
@@ -127,7 +127,7 @@ wakita-plugins/
 - **语言**：Python 3.10+（hooks）、Markdown（skills/agents/commands）
 - **提交信息**：中文内容 + 英文类型前缀（如 `feat:`、`fix:`、`chore:`）
 - **写操作留痕**：所有 Edit/Write/Bash 写操作自动记入 audit.log
-- **危险拦截规则**：见 `hooks/rules.py` 的 `DANGEROUS_COMMANDS` 和 `DEFAULT_PROTECTED_FILES`
+- **危险拦截规则**：见 `hooks/rules.py` 的 `DANGEROUS_COMMANDS`（危险命令黑名单）和 `DEFAULT_PROTECTED_FILES`（默认保护清单，v2.9.0 起为空，仅 `/lock` 显式加锁生效）
 - **工作规范**：UserPromptSubmit 注入 9 条规范（中文提交/带行号证据/不臆测/危险拦截/复盘沉淀/分级动手/需求模糊先 brainstorm/同阶段复用子会话/大模块完成后 clean-home 结构审查）
 
 ## 版本更新规范（必须同时更新 4 处）
