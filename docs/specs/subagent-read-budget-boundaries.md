@@ -1,7 +1,8 @@
 # 子智能体读取边界与生成链路防漂移
 
 **日期**: 2026-12-01
-**状态**: 待实现
+**状态**: 开发完成
+**完成日期**: 2026-12-01
 **关联**: [subagent-create-user-scope-agents.md](subagent-create-user-scope-agents.md)（v2.4.0 生成链路）、[wakita-ace-subagent.md](wakita-ace-subagent.md)（v2.7.0 四 agent）
 
 ## 摘要
