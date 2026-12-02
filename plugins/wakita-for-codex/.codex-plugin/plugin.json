@@ -1,0 +1,15 @@
+{
+  "name": "wakita-for-codex",
+  "version": "1.0.0",
+  "description": "Codex 工作规范、危险操作提醒、操作记录与角色管理。",
+  "author": {"name": "AaaAkita"},
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Wakita for Codex",
+    "shortDescription": "Codex 工作规范与操作保护",
+    "longDescription": "为本地 Codex 提供工作规范、有限范围的危险操作检查、操作记录和四种可选子智能体角色。",
+    "developerName": "AaaAkita",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"]
+  }
+}

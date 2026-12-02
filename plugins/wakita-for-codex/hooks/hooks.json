@@ -1,0 +1,8 @@
+{
+  "description": "Wakita for Codex 本地操作检查、记录与工作提醒",
+  "hooks": {
+    "PreToolUse": [{"matcher": "Bash|apply_patch", "hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/hooks/guard.py\"", "timeout": 10}]}],
+    "PostToolUse": [{"matcher": "Bash|apply_patch", "hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/hooks/record.py\"", "timeout": 10}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/hooks/remind.py\"", "timeout": 10}]}]
+  }
+}

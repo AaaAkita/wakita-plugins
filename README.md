@@ -1,30 +1,21 @@
 # wakita-plugins
 
-Akita 自托管的 ZCode 插件仓库 —— 双插件架构，管控与工具分离。
+Wakita 自托管插件仓库：ZCode 与 Codex 各有独立的管控插件，共用领域技能库。
 
 ## 架构
 
-```
+```text
 wakita-plugins
-├── wakita-governance（管控核心 v2.9.0）    ← 行为约束层
-│   ├── 危险操作拦截（PreToolUse）
-│   ├── 审计留痕（PostToolUse）
-│   ├── 工作规范注入（UserPromptSubmit）
-│   ├── 子智能体模板（scout / auditor / builder / ace，由 /subagent-create 生成用户级 agent）
-│   ├── Codex 子智能体模板（TOML × 4，由 inject-codex-agents.py 生成）
-│   ├── 命令（/audit / /lock / /subagent-create）
-│   ├── 1 个 skill（using-wakita：spec/plan/brainstorm 工作流编排）
-│   └── scripts（inject-agent-model.py 生成/切换 ZCode 用户级子智能体；inject-codex-agents.py 生成 Codex 子智能体 + 命令提示词）
-│
-    └── wakita-toolkit（开发工具包 v1.10.0）     ← 领域知识层
-        └── 39 个 skill（MySQL / Docker / 测试 / 前端 / 架构 / 运维 / 设计系统审查…）
+├── wakita-governance（v3.0.0）：ZCode 操作检查、审计、工作规范与子智能体
+├── wakita-for-codex（v1.0.0）：Codex 操作检查、审计、工作规范与子智能体
+└── wakita-toolkit（v1.10.0）：可与两者配合使用的通用领域技能库
 ```
 
-两个插件**独立安装、独立维护、独立开关**，互不依赖。
+三个插件独立安装；按使用的工具选择相应管控插件，领域技能库按需安装。
 
 ## 插件详情
 
-### wakita-governance — 管控核心
+### wakita-governance — ZCode 管控核心
 
 #### 🛡️ 危险操作拦截（PreToolUse hook）
 
@@ -34,7 +25,7 @@ wakita-plugins
 - 裸 `git reset --hard`（无目标 commit）
 - `DROP TABLE` / `DROP DATABASE` / `TRUNCATE TABLE`
 - `chmod -R 777 /`、`mkfs`、fork bomb
-- 编辑/写入受保护文件（`.env`、lock 文件、`.git` 配置等）
+- 编辑/写入通过 `/lock` 明确加入保护清单的文件（默认清单为空）
 
 #### 📝 审计留痕与提交规范（PostToolUse hook）
 
@@ -56,7 +47,6 @@ wakita-plugins
 
 四个 agent 统一采用「结果回传协议」，向主智能体回传状态/产出物/验证结果/关键决策/依赖与风险/下一步建议，`partial` 不得谎报为 `success`。
 
-**Codex 用户**：ZCode 的 `/subagent-create` 与 `~/.zcode/agents/` 在 Codex 下不可用（协议不兼容）。运行 `python plugins/wakita-governance/scripts/inject-codex-agents.py --apply` 生成 Codex 原生子智能体（`~/.codex/agents/wakita-*.toml`）与命令提示词（`~/.codex/prompts/`），详见 [docs/codex-子智能体方案.md](docs/codex-子智能体方案.md)。提示词已 deprecated 且仅 CLI/IDE 显示，桌面 App 直接调遣 `@wakita-*` agent 或让主智能体执行脚本即可；插件 hooks 在 Codex 下信任后同样生效。
 
 #### 📚 内置 skill（1 个）
 
@@ -68,7 +58,6 @@ wakita-plugins
 - `/lock <文件路径>` - 临时加锁保护文件
 - `/subagent-create` - 交互式生成/切换四个用户级子智能体（scout/auditor/builder/ace）的运行模型与思考强度
 
-> ⚠️ 以上命令为 ZCode 协议；Codex 下请使用 `inject-codex-agents.py --apply` 安装的 `/wakita-subagent-create`、`/wakita-audit`、`/wakita-lock` 提示词（已 deprecated，仅 CLI/IDE 显示；桌面 App 直接用 `@wakita-*` agent 或自然语言调用脚本）。
 
 ##### `/subagent-create` 命令详解
 
@@ -110,15 +99,11 @@ python plugins/wakita-governance/scripts/inject-agent-model.py --json
 
 跨平台 Python，同时支持 config.json 中 `provider` 为 dict / list 两种结构。详见 `scripts/README.md`。
 
-##### Codex 注入脚本
+### wakita-for-codex — Codex 管控插件
 
-```bash
-# 查看配置并安装（dry-run 后加 --apply 落盘）
-python plugins/wakita-governance/scripts/inject-codex-agents.py --json
-python plugins/wakita-governance/scripts/inject-codex-agents.py --apply
-```
+Codex 专用插件，提供适配 Codex 的操作检查、审计、工作提醒和四个子智能体角色。插件安装、角色配置、权限与钩子信任是不同步骤；请按 [Codex 使用指南](docs/codex-子智能体方案.md)逐项检查。
 
-把四个角色渲染为 `~/.codex/agents/wakita-{scout,builder,auditor,ace}.toml`（Codex 原生 TOML agent），并把命令提示词安装到 `~/.codex/prompts/`。幂等、写前 `.bak` 备份、不修改 `~/.codex/config.toml`。
+保护只覆盖钩子支持并实际检查的操作，不能代替 Codex 自身权限控制。运行数据与 ZCode 隔离，旧数据不会自动覆盖迁移。
 
 ---
 
@@ -172,7 +157,7 @@ python plugins/wakita-governance/scripts/inject-codex-agents.py --apply
 
 ## 安装
 
-### 方式一：添加为 marketplace（推荐）
+### ZCode：添加为 marketplace
 
 ```bash
 # 1. 添加 marketplace
@@ -185,48 +170,40 @@ python plugins/wakita-governance/scripts/inject-codex-agents.py --apply
 /plugin install wakita-toolkit@wakita-plugins
 ```
 
-### 方式二：直接挂载
+### ZCode：直接挂载
 
 将 `plugins/wakita-governance` 和/或 `plugins/wakita-toolkit` 复制到 `~/.zcode/cli/plugins/cache/wakita-plugins/` 对应目录，并在 `installed_plugins.json` 中登记。
 
+### Codex：安装和使用
+
+在 Codex 的插件管理界面添加本仓库市场，找到并启用 `wakita-for-codex`。再按 [Codex 使用指南](docs/codex-子智能体方案.md)安装角色、检查钩子信任，并选择是否安装通用技能库。该插件带本地钩子，需在支持本地插件钩子的环境手动安装。
+
 ## 目录结构
 
-```
+```text
 wakita-plugins/
-├── .claude-plugin/
-│   └── marketplace.json           # marketplace 声明（注册两个插件）
+├── .claude-plugin/marketplace.json  # 仓库插件市场
 ├── plugins/
-│   ├── wakita-governance/         # 管控核心 v2.9.0
-│   │   ├── .claude-plugin/
-│   │   │   └── plugin.json
-│   │   ├── hooks/                 # 拦截/留痕/注入脚本
-│   │   ├── templates/agents/      # 4 个子智能体模板（不注册为插件 agent）
-│   │   ├── templates/codex-agents/    # Codex 版子智能体模板（TOML × 4）
-│   │   ├── templates/codex-prompts/   # Codex 命令提示词模板（.md × 3）
-│   │   ├── skills/                # 1 个 skill（using-wakita）
-│   │   ├── commands/              # audit / lock / subagent-create 命令
-│   │   └── scripts/               # inject-agent-model.py（ZCode）+ inject-codex-agents.py（Codex）
-│   └── wakita-toolkit/            # 开发工具包 v1.10.0
-│       ├── .claude-plugin/
-│       │   └── plugin.json
-        │       └── skills/                # 39 个领域 skill
-├── docs/                          # 操作手册
+│   ├── wakita-governance/          # ZCode 管控插件
+│   ├── wakita-for-codex/           # Codex 管控插件
+│   └── wakita-toolkit/             # 通用领域技能库
+├── docs/
 └── README.md
 ```
 
 ## 自定义规则
 
-### 修改危险命令黑名单
+### 修改 ZCode 危险命令黑名单
 
 编辑 `plugins/wakita-governance/hooks/rules.py` 的 `DANGEROUS_COMMANDS` 列表。
 
-### 修改默认保护文件
+### 修改 ZCode 默认保护文件
 
 编辑 `rules.py` 的 `DEFAULT_PROTECTED_FILES` 列表。
 
 运行时用 `/lock <文件>` 追加的文件存在 `hooks/rules.protected.json`（被 .gitignore 排除，仅本地生效）。
 
-## 技术说明
+## ZCode 技术说明
 
 - Hook 协议：stdin 读 JSON，stdout 输出 JSON，始终 `exit 0`。阻断靠 `permissionDecision: "deny"`，不靠退出码。
 - 审计日志在 `hooks/audit.log`（被 .gitignore 排除）。

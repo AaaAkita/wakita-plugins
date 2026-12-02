@@ -2,31 +2,30 @@
 
 ## 仓库用途
 
-ZCode（Claude Code 兼容）自托管插件仓库，提供 AI 开发工具的行为管控与领域知识注入。
+ZCode 与 Codex 自托管插件仓库，提供 AI 开发工具的行为管控与领域知识注入。
 
-**双插件架构**：管控核心与开发工具包分离，可独立安装、维护和开关。
+**三插件架构**：ZCode 与 Codex 的管控插件分离，共用开发工具包，可独立安装、维护和开关。
 
 ## 目录结构
 
 ```
 wakita-plugins/
-├── .claude-plugin/marketplace.json   # marketplace 声明（注册两个插件）
+├── .claude-plugin/marketplace.json   # marketplace 声明（注册三个插件）
 ├── plugins/
-│   ├── wakita-governance/            # 管控核心（v2.9.0）
+│   ├── wakita-governance/            # ZCode 管控核心（v3.0.0）
 │   │   ├── hooks/                    # PreToolUse / PostToolUse / UserPromptSubmit
 │   │   ├── templates/agents/         # 子智能体模板（scout/auditor/builder/ace，不注册为插件 agent）
-│   │   ├── templates/codex-agents/   # Codex 版子智能体模板（TOML × 4）
-│   │   ├── templates/codex-prompts/  # Codex 命令提示词模板（.md × 3）
 │   │   ├── skills/                   # 1 个 skill：using-wakita
 │   │   ├── commands/                 # audit / lock / subagent-create 命令
-│   │   └── scripts/                  # inject-agent-model.py（ZCode）+ inject-codex-agents.py（Codex）
+│   │   └── scripts/                  # inject-agent-model.py（ZCode）
+│   ├── wakita-for-codex/             # Codex 管控插件（v1.0.0）
 │   └── wakita-toolkit/               # 开发工具包（v1.10.0）
 │       └── skills/                   # 39 个领域 skill（见下文）
 ├── docs/                             # 操作手册
 └── AGENTS.md
 ```
 
-## 插件一：wakita-governance（管控核心，v2.9.0）
+## 插件一：wakita-governance（ZCode 管控核心，v3.0.0）
 
 提供危险操作拦截、写操作留痕、工作规范注入、子智能体调度与审计命令。
 
@@ -59,14 +58,16 @@ wakita-plugins/
 - `/lock <文件路径>` - 临时加锁保护文件
 - `/subagent-create` - 交互式生成/切换四个用户级子智能体（读 config.json 列出可用项供用户选，写入 `~/.zcode/agents/`，注入后提示需重开会话生效）。首次运行即初始化生成；后续运行切换 model / thoughtLevel。支持直连模式 `/subagent-create <provider> <model>`。交互式默认只列出「可用」的 provider（`enabled: true` **且** API Key 非空），已启用但未填 Key 的内置 provider（如 GLM 官方、Z.ai）自动排除；直连模式不受此限。详见 `commands/subagent-create.md`。
 
-> **Codex 环境**：以上三个命令是 ZCode 协议，Codex 不识别。Codex 下改用 `inject-codex-agents.py --apply` 生成 `~/.codex/agents/*.toml` 子智能体，并安装 `/wakita-subagent-create`、`/wakita-audit`、`/wakita-lock` 提示词到 `~/.codex/prompts/`（提示词已 deprecated，仅 CLI/IDE 显示；桌面 App 直接用 `@wakita-*` agent 或自然语言调用脚本）。插件 hooks 在 Codex 下信任后同样生效。详见 `docs/codex-子智能体方案.md`。
 
 ### 安装后配置脚本
 
 - `scripts/inject-agent-model.py` - 把 `templates/agents/` 模板渲染（注入 `model:` / `thoughtLevel:`）后写入 `~/.zcode/agents/`。ZCode 不展开 agent frontmatter 里的环境变量，切换 provider/model 需跑此脚本（或 `/subagent-create` 命令）。跨平台 Python，同时支持 config.json 中 `provider` 为 dict / list 两种结构。详见 `scripts/README.md`。
-- `scripts/inject-codex-agents.py` - Codex 专用：把 `templates/codex-agents/*.toml` 渲染写入 `~/.codex/agents/`，并把 `templates/codex-prompts/*.md` 安装到 `~/.codex/prompts/`。幂等 + `.bak` 备份，不修改 `~/.codex/config.toml`。详见 `docs/codex-子智能体方案.md`。
 
-## 插件二：wakita-toolkit（开发工具包，v1.10.0）
+## 插件二：wakita-for-codex（Codex 管控，v1.0.0）
+
+Codex 专用插件，提供适配 Codex 的操作检查、审计、工作规范和角色管理。安装与使用见 `docs/codex-子智能体方案.md`；角色与钩子生效取决于当前 Codex 的权限、加载和信任状态。
+
+## 插件三：wakita-toolkit（开发工具包，v1.10.0）
 
 领域 skill 集合，可按需独立开关。纯 skill 插件，不依赖外部 MCP 服务。
 
