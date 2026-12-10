@@ -1,7 +1,8 @@
 # 插件命名统一：原始名 + 宿主后缀
 
 **日期**: 2026-12-10
-**状态**: 待实现
+**状态**: 开发完成
+**完成日期**: 2026-12-10
 **关联**: [wakita-governance-for-dsh 插件](wakita-governance-for-dsh-plugin.md)、[wakita-toolkit-for-dsh](wakita-toolkit-for-dsh.md)、[Codex 适配](codex-adaptation-redesign.md)
 
 ## 摘要
@@ -63,3 +64,5 @@
 ## 待确认
 
 - [ ] Codex 的钩子信任无法由脚本代劳，重装后由用户在 `/hooks` 手动确认。
+- [x] DSH 已迁移完成：profile 依赖与 bundles 列表只剩 `wakita-governance-for-dsh` / `wakita-toolkit-for-dsh`，技能目录仍 39 个、`using-wakita` 正常。
+- [x] Codex 运行数据目录已迁到 `~/.codex/wakita-governance-for-codex/`（审计日志 41 KB 保留）。
