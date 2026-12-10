@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wakita 工具箱 for DSH",
+    "description": "把 wakita-toolkit 的 39 个领域技能（brainstorm、clean-home、mysql-expert 等）注册进 DSH，随插件安装与启停。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "wakita-governance",
-      "description": "ZCode 管控核心（v3.0.0）：危险操作检查、审计、工作规范、子智能体及命令；Codex 适配已迁至 wakita-for-codex。",
+      "description": "ZCode 管控核心（v3.0.0）：危险操作检查、审计、工作规范、子智能体及命令；Codex 适配已迁至 wakita-governance-for-codex。",
       "icon": "https://raw.githubusercontent.com/AaaAkita/wakita-plugins/main/plugins/wakita-governance/assets/icon.png",
       "category": "security",
       "source": "./plugins/wakita-governance",
@@ -32,10 +32,10 @@
       }
     },
     {
-      "name": "wakita-for-codex",
+      "name": "wakita-governance-for-codex",
       "description": "Codex 管控插件（v1.0.0）：操作检查、审计、工作规范和子智能体分工。",
       "category": "Productivity",
-      "source": "./plugins/wakita-for-codex",
+      "source": "./plugins/wakita-governance-for-codex",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

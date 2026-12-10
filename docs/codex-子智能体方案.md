@@ -1,10 +1,10 @@
 # Wakita for Codex 安装与使用
 
-`wakita-for-codex` 是 Codex 专用管控插件；`wakita-governance` 用于 ZCode，`wakita-toolkit` 是两者可共用的领域技能库。三个插件各自安装和启用。
+`wakita-governance-for-codex` 是 Codex 专用管控插件；`wakita-governance` 用于 ZCode，`wakita-toolkit` 是两者可共用的领域技能库。三个插件各自安装和启用。
 
 ## 第一步：安装插件
 
-在支持本地插件的 Codex 客户端中，添加本仓库作为插件市场，找到并安装 `wakita-for-codex`。如果市场已添加，刷新市场或重新打开客户端后查看。需要领域技能时，再安装 `wakita-toolkit`。
+在支持本地插件的 Codex 客户端中，添加本仓库作为插件市场，找到并安装 `wakita-governance-for-codex`。如果市场已添加，刷新市场或重新打开客户端后查看。需要领域技能时，再安装 `wakita-toolkit`。
 
 Codex 命令行可用下面的命令添加本仓库市场：
 
@@ -27,13 +27,13 @@ codex plugin marketplace add E:\software\wakita-plugins
 插件包含探索、实现、审查、攻坚四个角色的模板。安装插件本身不会把这些角色自动写入你的个人配置。打开仓库终端，先预览：
 
 ```powershell
-python plugins/wakita-for-codex/scripts/manage.py roles preview
+python plugins/wakita-governance-for-codex/scripts/manage.py roles preview
 ```
 
 确认预览没有冲突后，安装角色：
 
 ```powershell
-python plugins/wakita-for-codex/scripts/manage.py roles install
+python plugins/wakita-governance-for-codex/scripts/manage.py roles install
 ```
 
 已有同名角色但未由本插件管理、用户修改过，或角色属于本插件已安装的旧版本时，安装会停止并提示，需要先人工比较处理，不会自动覆盖。角色默认继承会话模型；重新打开会话后，仍要确认当前 Codex 能发现并调度角色。探索、审查、攻坚角色被要求只读，但角色提示本身不能替代主会话的权限控制。
@@ -47,7 +47,7 @@ python plugins/wakita-for-codex/scripts/manage.py roles install
 
 是否能实际派发取决于当前会话的设置和限制。看子智能体活动记录确认，不要只凭回答中的称呼判断。 [官方子智能体说明](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
-准备卸载角色时可运行 `python plugins/wakita-for-codex/scripts/manage.py roles uninstall` 查看登记信息和文件状态。为避免与其他程序同时修改时误删，脚本不会自动删除文件；确认后需手动处理角色文件及安装记录。
+准备卸载角色时可运行 `python plugins/wakita-governance-for-codex/scripts/manage.py roles uninstall` 查看登记信息和文件状态。为避免与其他程序同时修改时误删，脚本不会自动删除文件；确认后需手动处理角色文件及安装记录。
 
 ## 插件、技能和命令怎么用
 
@@ -68,10 +68,10 @@ python plugins/wakita-for-codex/scripts/manage.py roles install
 以下命令在仓库根目录的 PowerShell 中运行。把示例文件换成你要保护的项目文件：
 
 ```powershell
-python plugins/wakita-for-codex/scripts/manage.py status
-python plugins/wakita-for-codex/scripts/manage.py lock .\example.txt
-python plugins/wakita-for-codex/scripts/manage.py unlock .\example.txt
-python plugins/wakita-for-codex/scripts/manage.py audit --lines 20
+python plugins/wakita-governance-for-codex/scripts/manage.py status
+python plugins/wakita-governance-for-codex/scripts/manage.py lock .\example.txt
+python plugins/wakita-governance-for-codex/scripts/manage.py unlock .\example.txt
+python plugins/wakita-governance-for-codex/scripts/manage.py audit --lines 20
 ```
 
 状态命令会显示数据位置；如果它无法判断钩子是否正在运行，会明确显示未知。新日志只保留有限操作信息，不记录完整命令。没有日志也不能证明钩子没有运行。
@@ -83,7 +83,7 @@ python plugins/wakita-for-codex/scripts/manage.py audit --lines 20
 旧插件可能把保护清单和日志留在插件缓存中。先列出可找到的旧数据：
 
 ```powershell
-python plugins/wakita-for-codex/scripts/manage.py legacy
+python plugins/wakita-governance-for-codex/scripts/manage.py legacy
 ```
 
 脚本不会自动迁移或删除旧数据。需要迁移时，明确指定上一步列出的来源；保护清单还需指定原项目根目录。目标已有数据时脚本会停止，保留旧文件。旧审计日志可能包含完整命令及敏感信息，迁移后会单独保存，不并入新日志。可请 Codex 根据列出的实际路径协助执行迁移。

@@ -1,0 +1,31 @@
+{
+  "name": "wakita-toolkit-for-dsh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "wakita 开发工具包（DSH 版）：把 wakita-toolkit 的 39 个领域技能注册进 DSH，随插件安装/启停。",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "data",
+    "skills",
+    "locale/*.json",
+    "docs",
+    "icon.png",
+    "cordis.patch.yml"
+  ]
+}

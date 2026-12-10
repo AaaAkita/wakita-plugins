@@ -10,7 +10,7 @@
 
 ## 摘要
 
-将 `wakita-governance` 中的 Codex 专属内容迁到新插件 `wakita-for-codex`，前者继续服务 ZCode。
+将 `wakita-governance` 中的 Codex 专属内容迁到新插件 `wakita-governance-for-codex`，前者继续服务 ZCode。
 新插件参考原来的危险操作检查、审计、工作提醒和四种智能体分工，按 Codex 实际机制重新适配。
 `wakita-toolkit` 是两个插件共用的技能库，本次不修改。
 
@@ -44,7 +44,7 @@
 ### 插件拆分与分发
 
 - 从 `wakita-governance` 删除 Codex 专属角色模板、提示词模板、注入脚本和专属说明；保留 ZCode 角色、命令与钩子的现有行为。
-- 新建 `plugins/wakita-for-codex/`：独立的 Codex 插件声明、钩子、角色模板、安装与管理入口；不要求安装 ZCode 管控插件。
+- 新建 `plugins/wakita-governance-for-codex/`：独立的 Codex 插件声明、钩子、角色模板、安装与管理入口；不要求安装 ZCode 管控插件。
 - 新插件可包含自身的管理与工作流技能，但不修改 `plugins/wakita-toolkit/` 下的通用技能，也不复制一套领域技能库。
 - 使用 Codex 文档支持的插件清单和仓库目录格式，并更新仓库说明。不得假设 ZCode 的插件清单能自动被 Codex 发现。
 - 先核对 Codex 仓库市场目录的写入权限；若当前环境禁止修改对应目录，先完成其他部分并明确报告，不绕过限制。
@@ -68,7 +68,7 @@
 
 ### 保护和审计
 
-- Codex 的运行数据独立放到其用户目录下的 `wakita-for-codex` 目录，插件、查询和保护管理共用；与 ZCode 运行数据隔离。
+- Codex 的运行数据独立放到其用户目录下的 `wakita-governance-for-codex` 目录，插件、查询和保护管理共用；与 ZCode 运行数据隔离。
 - 升级时默认只发现并预览所有旧缓存副本；用户明确选择来源后才迁移，已有目标数据时停止并展示差异，保留全部原始副本。无读取或写入权限时报告并停止迁移。
 - 查看状态时展示实际生效的插件副本、记录位置、保护清单位置与信任状态；无法确定时明确报未知，不以版本号推测。
 - 保护是额外防线，不替代 Codex 权限控制。明确覆盖哪些工具和事件；对未覆盖的操作不能宣称一定拦截。日志也不能宣称覆盖所有写入。
@@ -94,7 +94,7 @@
 
 ## 技术要点
 
-- 预计涉及 `plugins/wakita-governance/`、新增 `plugins/wakita-for-codex/`、市场声明、仓库首页、项目说明和 Codex 教程。
+- 预计涉及 `plugins/wakita-governance/`、新增 `plugins/wakita-governance-for-codex/`、市场声明、仓库首页、项目说明和 Codex 教程。
 - 仓库现状：角色固定模型及检索要求见 `templates/codex-agents/`；旧提示词按最新缓存目录定位见 `templates/codex-prompts/`。
 - `audit.py` 和 `rules.py` 的开头说明提到环境变量，但当前路径赋值直接使用脚本所在目录；实现时以实际代码为准。
 - 官方资料：[子智能体](https://developers.openai.com/codex/subagents)、[技能](https://developers.openai.com/codex/skills)、[自定义提示词](https://learn.chatgpt.com/docs/custom-prompts)、[插件打包](https://developers.openai.com/plugins/build/plugins)、[命令行斜杠命令](https://developers.openai.com/codex/cli/slash-commands)。

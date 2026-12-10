@@ -7,10 +7,10 @@ Wakita 自托管插件仓库：ZCode、Codex、DSH 各有独立的管控插件�
 ```text
 wakita-plugins
 ├── wakita-governance（v3.0.0）：ZCode 操作检查、审计、工作规范与子智能体
-├── wakita-for-codex（v1.0.0）：Codex 操作检查、审计、工作规范与子智能体
-├── wakita-for-dsh（v0.2.0）：DSH 危险拦截、审计、工作规范、命令、提交/关键词提醒与四个角色 preset
+├── wakita-governance-for-codex（v1.0.0）：Codex 操作检查、审计、工作规范与子智能体
+├── wakita-governance-for-dsh（v0.2.0）：DSH 危险拦截、审计、工作规范、命令、提交/关键词提醒与四个角色 preset
 ├── wakita-toolkit（v1.10.0）：ZCode / Codex 使用的通用领域技能库
-└── wakita-toolkit-dsh（v0.1.0）：DSH 版领域技能包（39 个 skill 随插件注册）
+└── wakita-toolkit-for-dsh（v0.1.0）：DSH 版领域技能包（39 个 skill 随插件注册）
 ```
 
 五个插件独立安装；按使用的工具选择相应管控插件，领域技能库按需安装。
@@ -101,7 +101,7 @@ python plugins/wakita-governance/scripts/inject-agent-model.py --json
 
 跨平台 Python，同时支持 config.json 中 `provider` 为 dict / list 两种结构。详见 `scripts/README.md`。
 
-### wakita-for-codex — Codex 管控插件
+### wakita-governance-for-codex — Codex 管控插件
 
 Codex 专用插件，提供适配 Codex 的操作检查、审计、工作提醒和四个子智能体角色。插件安装、角色配置、权限与钩子信任是不同步骤；请按 [Codex 使用指南](docs/codex-子智能体方案.md)逐项检查。
 
@@ -109,7 +109,7 @@ Codex 专用插件，提供适配 Codex 的操作检查、审计、工作提醒�
 
 ---
 
-### wakita-for-dsh — DSH 管控插件
+### wakita-governance-for-dsh — DSH 管控插件
 
 DSH 专用插件。DSH 没有 `hooks.json` 进程协议，本插件是进程内 Host 插件，用 DSH 原生扩展点重写同一套能力：
 
@@ -121,17 +121,17 @@ DSH 专用插件。DSH 没有 `hooks.json` 进程协议，本插件是进程内 
 - `/audit`、`/lock`：原生斜杠命令
 - 四个角色：`wakita_scout` / `wakita_builder` / `wakita_auditor` / `wakita_ace`（agent preset + 委派工具）
 
-安装、验证与能力边界见 [DSH 安装与使用](docs/dsh-安装与使用.md)。本插件只做治理，39 个领域技能由 [wakita-toolkit-dsh](#wakita-toolkit-dsh--dsh-技能包) 提供。
+安装、验证与能力边界见 [DSH 安装与使用](docs/dsh-安装与使用.md)。本插件只做治理，39 个领域技能由 [wakita-toolkit-for-dsh](#wakita-toolkit-for-dsh--dsh-技能包) 提供。
 
 ---
 
-### wakita-toolkit-dsh — DSH 技能包
+### wakita-toolkit-for-dsh — DSH 技能包
 
 `wakita-toolkit` 的 DSH 版：39 个领域 skill 随插件注册进 DSH 技能目录，`clean-home`、`brainstorm`、`mysql-expert` 等在 DSH 会话里可直接加载。
 
 - 技能产物由 `scripts/sync-from-toolkit.py` 从 `plugins/wakita-toolkit/skills/` 生成（`when_to_use` → `whenToUse`，`plugin-creator` → 带平台限定的 `zcode-plugin-creator`）
 - 资源目录（`references/`、`scripts/`）随包分发，可按路径读取
-- 维护命令：`python plugins/wakita-toolkit-dsh/scripts/sync-from-toolkit.py` + `node plugins/wakita-toolkit-dsh/scripts/smoke-test.mjs`
+- 维护命令：`python plugins/wakita-toolkit-for-dsh/scripts/sync-from-toolkit.py` + `node plugins/wakita-toolkit-for-dsh/scripts/smoke-test.mjs`
 
 ---
 
@@ -204,11 +204,11 @@ DSH 专用插件。DSH 没有 `hooks.json` 进程协议，本插件是进程内 
 
 ### Codex：安装和使用
 
-在 Codex 的插件管理界面添加本仓库市场，找到并启用 `wakita-for-codex`。再按 [Codex 使用指南](docs/codex-子智能体方案.md)安装角色、检查钩子信任，并选择是否安装通用技能库。该插件带本地钩子，需在支持本地插件钩子的环境手动安装。
+在 Codex 的插件管理界面添加本仓库市场，找到并启用 `wakita-governance-for-codex`。再按 [Codex 使用指南](docs/codex-子智能体方案.md)安装角色、检查钩子信任，并选择是否安装通用技能库。该插件带本地钩子，需在支持本地插件钩子的环境手动安装。
 
 ### DSH：安装和使用
 
-在 DSH 插件页 **Add plugin** 依次选择 `plugins/wakita-for-dsh`（治理）与 `plugins/wakita-toolkit-dsh`（39 个领域技能）目录，安装并启用；或让模型调用 `plugin_manager install_bundle` 传目录绝对路径。本地目录安装是 link 模式，改文件后在插件页重载即可生效。详见 [DSH 安装与使用](docs/dsh-安装与使用.md)。
+在 DSH 插件页 **Add plugin** 依次选择 `plugins/wakita-governance-for-dsh`（治理）与 `plugins/wakita-toolkit-for-dsh`（39 个领域技能）目录，安装并启用；或让模型调用 `plugin_manager install_bundle` 传目录绝对路径。本地目录安装是 link 模式，改文件后在插件页重载即可生效。详见 [DSH 安装与使用](docs/dsh-安装与使用.md)。
 
 ## 目录结构
 
@@ -216,11 +216,11 @@ DSH 专用插件。DSH 没有 `hooks.json` 进程协议，本插件是进程内 
 wakita-plugins/
 ├── .claude-plugin/marketplace.json  # 仓库插件市场（ZCode）
 ├── plugins/
-│   ├── wakita-governance/          # ZCode 管控插件
-│   ├── wakita-for-codex/           # Codex 管控插件
-│   ├── wakita-for-dsh/             # DSH 管控插件
-│   ├── wakita-toolkit/             # ZCode / Codex 通用领域技能库
-│   └── wakita-toolkit-dsh/         # DSH 领域技能包
+│   ├── wakita-governance/            # ZCode 管控插件
+│   ├── wakita-governance-for-codex/  # Codex 管控插件
+│   ├── wakita-governance-for-dsh/    # DSH 管控插件
+│   ├── wakita-toolkit/               # ZCode / Codex 通用领域技能库
+│   └── wakita-toolkit-for-dsh/       # DSH 领域技能包
 ├── docs/
 └── README.md
 ```

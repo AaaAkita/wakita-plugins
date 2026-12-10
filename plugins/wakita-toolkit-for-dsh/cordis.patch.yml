@@ -1,0 +1,8 @@
+# wakita-toolkit-for-dsh 的 Loader 补丁
+#
+# 本 bundle 只注册技能：Host 插件在 apply() 里遍历包内 skills/，逐个 ctx.skills.register()。
+# 不注册角色 preset、不加委派工具、不加斜杠命令——管控能力在 wakita-governance-for-dsh 里，两者可独立安装与启停。
+- insert:
+    - id: wakita-toolkit-for-dsh
+      name: wakita-toolkit-for-dsh
+      config: {}
