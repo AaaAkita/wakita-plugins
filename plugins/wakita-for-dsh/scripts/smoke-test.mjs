@@ -11,6 +11,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { createState, normalizeForMatch } from '../lib/state.mjs'
+import {
+  commitReminderText,
+  hasChinese,
+  matchHint,
+  noticeMessage,
+  parseCommitMessage,
+} from '../lib/reminders.mjs'
 import { parseSkillFile } from '../lib/skill-frontmatter.mjs'
 
 const plugin = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -82,6 +89,82 @@ try {
   assert.equal(state.readAudit(10).length, 2)
   assert.equal(JSON.parse(state.readAudit(1)[0]).tool, 'pwsh')
 
+  // ---- 提交信息解析与中文判定（lib/reminders.mjs）
+  assert.equal(hasChinese('修复 bug'), true)
+  assert.equal(hasChinese('add feature'), false)
+  assert.equal(hasChinese(''), false)
+  assert.equal(hasChinese(undefined), false)
+
+  assert.equal(parseCommitMessage('git commit -m "add feature"'), 'add feature', '双引号 -m')
+  assert.equal(parseCommitMessage("git commit -m 'fix bug'"), 'fix bug', '单引号 -m')
+  assert.equal(parseCommitMessage('git commit -m fix-bug'), 'fix-bug', '裸文本 -m')
+  assert.equal(parseCommitMessage('git commit -am "chore: bump"'), 'chore: bump', '合并短选项 -am')
+  assert.equal(parseCommitMessage('git commit --message="refactor"'), 'refactor', '长选项 --message=')
+  assert.equal(
+    parseCommitMessage('git commit -m "feat: 第一部分" -m "细节补充"'),
+    'feat: 第一部分\n\n细节补充',
+    '多条 -m 全取，按段落拼接',
+  )
+  assert.equal(parseCommitMessage('git add . && git commit -m "feat: 串联命令"'), 'feat: 串联命令', '串联命令')
+  assert.equal(parseCommitMessage('git -C repo commit -m "feat: 指定目录"'), 'feat: 指定目录', 'git 全局选项')
+  assert.equal(parseCommitMessage('git commit -F msg.txt'), undefined, '-F 解析不到消息')
+  assert.equal(parseCommitMessage('git commit -Fmsg.txt'), undefined, '-F 贴写参数不算 -m')
+  assert.equal(parseCommitMessage('git commit -m "$(cat msg.txt)"'), undefined, '命令替换拿不到真实消息')
+  assert.equal(parseCommitMessage('git commit -m "`cat msg.txt`"'), undefined, '反引号拿不到真实消息')
+  assert.equal(parseCommitMessage('git commit-tree abc -m "add"'), undefined, 'commit-tree 不是 commit')
+  assert.equal(parseCommitMessage('git commit-graph write'), undefined, 'commit-graph 不是 commit')
+  assert.equal(parseCommitMessage('echo "git commit -m draft"'), undefined, 'commit 落在字符串里不算')
+  assert.equal(
+    parseCommitMessage('git commit -m "add \\"quoted\\" feature"'),
+    'add "quoted" feature',
+    '双引号里的转义引号不应截断消息',
+  )
+  assert.equal(
+    parseCommitMessage('git commit -m "feat: x" -m "$(cat 中文.md)"'),
+    undefined,
+    '多条 -m 里有一条非字面量时整体放弃（宁可漏报）',
+  )
+  assert.equal(parseCommitMessage('git commit --amend --no-edit'), undefined, '--amend 无消息')
+  assert.equal(parseCommitMessage('git commit'), undefined, '无 -m')
+  assert.equal(parseCommitMessage('git log --grep commit'), undefined, '非 commit 子命令')
+  assert.equal(parseCommitMessage(''), undefined, '空命令')
+  assert.equal(
+    parseCommitMessage('git commit -m "note -m 不是选项"'),
+    'note -m 不是选项',
+    '消息正文里的 -m 不应被当成新选项',
+  )
+
+  // ---- 提交信息提醒文案（与 ZCode 版逐字对齐）
+  assert.equal(
+    commitReminderText('add feature'),
+    '⚠️ [wakita 规范] commit message 未检测到中文：\n  add feature\n'
+      + '建议使用中文提交信息（参考 chinese-commit-messages skill）。',
+  )
+  assert.equal(commitReminderText('修复 bug'), undefined, '含中文不提醒')
+  assert.equal(commitReminderText(undefined), undefined, '无消息不提醒')
+  assert.equal(commitReminderText('   '), undefined, '空消息不提醒')
+
+  // ---- 关键词匹配（用真实 data/prompt.json 的 hints）
+  const promptJson = JSON.parse(readFileSync(join(dataDir, 'prompt.json'), 'utf8'))
+  const hints = promptJson.hints
+  assert.equal(matchHint('帮我打包成 exe', hints)?.id, 'packaging')
+  assert.equal(matchHint('这个模块写完了，帮我审一下', hints)?.id, 'clean-home')
+  assert.equal(matchHint('你好', hints), undefined, '未命中')
+  assert.equal(matchHint('RUN PYINSTALLER NOW', hints)?.id, 'packaging', '关键词应大小写不敏感')
+  assert.equal(matchHint('随便聊聊 PYINSTALLER 和 CLEAN-HOME', hints)?.id, 'packaging', '多个命中取第一个')
+  assert.equal(matchHint('', hints), undefined, '空文本不命中')
+  assert.equal(matchHint('打包', undefined), undefined, 'hints 缺失不报错')
+
+  // ---- 合成提示消息形状
+  const notice = noticeMessage('提示正文', 'wakita-test', '摘要')
+  assert.equal(notice.role, 'user')
+  assert.equal(notice.content[0].text, '提示正文')
+  assert.equal(notice.source.kind, 'wakita-test')
+  assert.equal(notice.source.form, 'notice')
+  assert.match(notice.id, /^[0-9a-f-]{36}$/)
+  assert.equal(noticeMessage('x', 'k', 'y'.repeat(200)).source.summary.length, 120, 'summary 应截断到 120')
+  assert.ok(noticeMessage('多行\n摘要', 'k').source.summary.includes('多行 摘要'), 'summary 缺省取正文单行')
+
   // ---- 技能解析（本插件只有 using-wakita）
   const skill = parseSkillFile(join(plugin, 'skills', 'using-wakita', 'SKILL.md'))
   assert.ok(skill, 'using-wakita 技能解析失败')
@@ -134,13 +217,14 @@ try {
   const sections = []
   const commands = []
   const skills = []
+  const warns = []
   const ctx = {
     tools: { guard: (fn) => guards.push(fn) },
     on: (name, fn) => events.set(name, fn),
     systemPrompt: { section: (s) => sections.push(s) },
     get: (name) => (name === 'commands' ? { register: (c) => commands.push(c) } : undefined),
     skills: { register: (s) => skills.push(s) },
-    logger: { info() {}, warn() {} },
+    logger: { info() {}, warn: (message) => warns.push(String(message)) },
   }
   const mod = await import(pathToFileURL(join(plugin, 'index.js')).href)
   mod.apply(ctx)
@@ -167,9 +251,168 @@ try {
   assert.equal(JSON.parse(lines[0]).summary, 'git-commit')
   assert.equal(JSON.parse(lines[1]).error, true)
 
-  assert.ok(sections.some((s) => s.name === 'wakita:work-norms'))
+  const normsSection = sections.find((s) => s.name === 'wakita:work-norms')
+  assert.ok(normsSection, '应注册 wakita:work-norms 系统提示')
+  assert.equal(normsSection.interpolate, false, '规范文本不应做 {{...}} 插值')
   assert.equal(skills.length, 1)
   assert.equal(skills[0].name, 'using-wakita')
+
+  // ---- tools/post-execute：英文提交信息追加提醒，含中文/工具失败时不追加
+  const postExecute = events.get('tools/post-execute')
+  assert.ok(postExecute, '应监听 tools/post-execute')
+  const nextAccept = async () => ({ kind: 'accept', value: { ok: true } })
+
+  const englishDecision = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: false },
+    nextAccept,
+  )
+  assert.equal(englishDecision.additionalContexts.length, 1, '英文提交信息应追加一条提醒')
+  assert.equal(englishDecision.additionalContexts[0].source.kind, 'wakita-commit-reminder')
+  assert.match(englishDecision.additionalContexts[0].content[0].text, /未检测到中文/)
+  assert.deepEqual(englishDecision.value, { ok: true }, '不应改动下游 decision 的其它字段')
+
+  const chineseCommit = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "修复 bug"' } },
+    { isError: false },
+    nextAccept,
+  )
+  assert.equal(chineseCommit.additionalContexts, undefined, '中文提交信息不提醒')
+
+  const failedCommit = await postExecute(
+    { name: 'bash', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: true },
+    nextAccept,
+  )
+  assert.equal(failedCommit.additionalContexts, undefined, '工具执行失败不提醒')
+
+  const nonShellCommit = await postExecute(
+    { name: 'write', arguments: { file_path: 'a.md' } },
+    { isError: false },
+    nextAccept,
+  )
+  assert.equal(nonShellCommit.additionalContexts, undefined, '非 shell 工具不提醒')
+
+  // DSH 里 shell 非零退出不是 isError，而是结果文本末尾追加 [exit code: N]
+  const exitFailedCommit = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: false, content: [{ type: 'text', text: 'hook 拒绝\n[exit code: 1]' }] },
+    nextAccept,
+  )
+  assert.equal(exitFailedCommit.additionalContexts, undefined, '非零退出不提醒')
+
+  // 被信号杀死时结果文本是 [killed by signal: X]，同样说明提交没发生
+  const killedCommit = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: false, content: [{ type: 'text', text: '超时\n[killed by signal: SIGKILL]' }] },
+    nextAccept,
+  )
+  assert.equal(killedCommit.additionalContexts, undefined, '被信号杀死时不提醒')
+
+  // 下游已经放了 additionalContexts 时必须保留（不能覆盖别人的上下文）
+  const existingContext = { id: 'downstream', role: 'user', content: [{ type: 'text', text: '下游上下文' }], source: { kind: 'other' } }
+  const withExisting = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: false },
+    async () => ({ kind: 'accept', value: { ok: true }, additionalContexts: [existingContext] }),
+  )
+  assert.equal(withExisting.additionalContexts.length, 2, '应保留下游已有的 additionalContexts')
+  assert.equal(withExisting.additionalContexts[0], existingContext, '下游上下文应排在前面且原样保留')
+  assert.equal(withExisting.additionalContexts[1].source.kind, 'wakita-commit-reminder')
+
+  const exitOkCommit = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: false, content: [{ type: 'text', text: '[main abc123] add feature' }] },
+    nextAccept,
+  )
+  assert.equal(exitOkCommit.additionalContexts.length, 1, '退出码 0 仍应提醒')
+
+  const nestedCommit = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' }, parent: { id: 'ptc-1' } },
+    { isError: false },
+    nextAccept,
+  )
+  assert.equal(nestedCommit.additionalContexts, undefined, 'PTC 子调用不提醒')
+
+  const blockedCommit = await postExecute(
+    { name: 'pwsh', arguments: { command: 'git commit -m "add feature"' } },
+    { isError: false },
+    async () => ({ kind: 'block', feedback: [{ type: 'text', text: '下游阻断' }], info: { reason: 'x' } }),
+  )
+  assert.equal(blockedCommit.kind, 'block', 'block 决策不应被改写')
+  assert.equal(blockedCommit.feedback[0].text, '下游阻断', 'feedback 不应被改写')
+  assert.deepEqual(blockedCommit.info, { reason: 'x' }, 'info 不应被改写')
+  assert.equal(blockedCommit.additionalContexts.length, 1, 'block 时只追加 additionalContexts')
+
+  // ---- agent/pre-step：关键词命中追加提示，同一 message.id 只提示一次
+  const preStep = events.get('agent/pre-step')
+  assert.ok(preStep, '应监听 agent/pre-step')
+  const agent = {}
+  const packingMessage = {
+    id: 'msg-packing',
+    role: 'user',
+    content: [{ type: 'text', text: '帮我打包成 exe' }],
+    source: { kind: 'user' },
+  }
+  const echoEnter = (message) => async () => ({
+    kind: 'enter',
+    messages: [message],
+    startsRequestSeries: true,
+  })
+
+  const hintDecision = await preStep({ agent, messages: [packingMessage] }, echoEnter(packingMessage))
+  assert.equal(hintDecision.messages.length, 2, '命中关键词应追加一条提示')
+  assert.equal(hintDecision.messages[1].source.kind, 'wakita-hint')
+  assert.match(hintDecision.messages[1].content[0].text, /pyinstaller-packaging/)
+  assert.equal(hintDecision.startsRequestSeries, true, '应保留 startsRequestSeries')
+
+  const repeatDecision = await preStep({ agent, messages: [packingMessage] }, echoEnter(packingMessage))
+  assert.equal(repeatDecision.messages.length, 1, '同一用户消息只提示一次')
+
+  const plainMessage = {
+    id: 'msg-plain',
+    role: 'user',
+    content: [{ type: 'text', text: '你好' }],
+    source: { kind: 'user' },
+  }
+  const plainDecision = await preStep({ agent, messages: [plainMessage] }, echoEnter(plainMessage))
+  assert.equal(plainDecision.messages.length, 1, '未命中关键词不提示')
+
+  const rejectDecision = await preStep(
+    { agent, messages: [{ ...packingMessage, id: 'msg-reject' }] },
+    async () => ({ kind: 'reject' }),
+  )
+  assert.equal(rejectDecision.kind, 'reject', 'reject 决策应原样返回')
+
+  const abortedMessage = { ...packingMessage, id: 'msg-aborted' }
+  const abortedDecision = await preStep(
+    { agent, messages: [abortedMessage], signal: { aborted: true } },
+    echoEnter(abortedMessage),
+  )
+  assert.equal(abortedDecision.messages.length, 1, 'signal.aborted 时不提示')
+
+  // 本插件自己注入的 notice（source.kind 不是 user）不能被当成用户消息
+  const noticeLike = {
+    id: 'msg-notice',
+    role: 'user',
+    content: [{ type: 'text', text: '帮我打包成 exe' }],
+    source: { kind: 'wakita-hint' },
+  }
+  const noticeFirstDecision = await preStep(
+    { agent: {}, messages: [noticeLike, plainMessage] },
+    echoEnter(plainMessage),
+  )
+  assert.equal(noticeFirstDecision.messages.length, 1, '应忽略自己注入的 notice，只对真实用户消息判定（不命中则不提示）')
+
+  // agent 缺失时不退化成全局去重表：跳过提示并告警
+  const noAgentMessage = { ...packingMessage, id: 'msg-no-agent' }
+  const noAgentDecision = await preStep(
+    { messages: [noAgentMessage] },
+    echoEnter(noAgentMessage),
+  )
+  assert.equal(noAgentDecision.messages.length, 1, 'agent 缺失时不提示')
+  assert.ok(warns.some((w) => w.includes('缺少 agent')), 'agent 缺失时应告警')
+
   rmSync(applyDir, { recursive: true, force: true })
 
   // ---- 审计轮转：超过阈值应改名为 .1

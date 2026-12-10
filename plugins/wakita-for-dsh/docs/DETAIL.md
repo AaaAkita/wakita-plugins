@@ -8,6 +8,8 @@
 |---|---|---|
 | 危险操作拦截 | PreToolUse hook（Python 子进程） | `ctx.tools.guard()`：同步、单调，在审批之后仍必达 |
 | 写操作审计 | PostToolUse hook → `audit.log` | 监听 `tools/result` → `$DSH_HOME/wakita/audit.log` |
+| 提交信息中文提醒 | PostToolUse hook 的 `systemMessage` | `tools/post-execute` waterfall → 追加一条 `notice` 消息到 `additionalContexts` |
+| 关键词领域提示 | UserPromptSubmit hook 命中关键词即注入 | `agent/pre-step` waterfall → 命中 `data/prompt.json` 的 hints 就追加一条 `notice` 消息 |
 | 工作规范注入 | UserPromptSubmit hook 每条 prompt 注入 | `ctx.systemPrompt.section()` 常驻系统提示（只注入一次） |
 | `/audit` | `commands/audit.md` 提示词 | `ctx.commands.register()` 原生命令 |
 | `/lock` | `commands/lock.md` 提示词 | `ctx.commands.register()` 原生命令 |
@@ -26,6 +28,14 @@
 - 受保护文件（`/lock` 显式加入的清单）的 `write`/`edit`/`apply_patch`。
 
 覆盖的 DSH 工具：`pwsh`、`bash`（命令参数 `command`）、`write`、`edit`（`file_path`）、`apply_patch`（补丁内的 `*** Add/Update/Delete File:` 行）。
+
+## 提交提醒与关键词提示
+
+两项都只往会话里追加一条模型可见的合成提示（`source.form: 'notice'`），不改工具结果原文、不阻断任何操作；插件侧异常一律降级为 `warn` 日志后原样返回下游决策（fail-open）。
+
+- **提交信息中文提醒**：监听 `tools/post-execute`，先 `await next()` 拿下游决策，再判断条件：只对 `pwsh`/`bash` 生效、`result.isError === false`、且结果文本末尾没有失败标记（`[exit code: N]`（N>0）、`[exit code: null]`、负退出码、`[killed by signal: X]`）——DSH 里 shell 失败不算 `isError`，只在结果尾部追加标记。PTC 嵌套调用的 `exec.parent` 非空，直接跳过（已知限制：程序工具里跑的 `git commit` 不会提醒）。消息从命令里解析（支持 `-m "x"` / `-m 'x'` / `-m x` / `-am "x"` / `--message="x"`，多条 `-m` 全取），无中文时把提醒并入 `additionalContexts`；`-F`、`$(cat …)` 这类命令替换、交互式编辑器、`--amend --no-edit` 解析不到字面量消息 → 不提醒（宁可漏报）。下游返回 `kind:'block'` 时只追加提示，不改 `feedback`/`info`。
+- **关键词领域提示**：监听 `agent/pre-step`，先 `await next()`；只在 `kind === 'enter'` 且 `payload.signal.aborted` 为假时处理。取 `payload.messages` 里最后一条 `source.kind === 'user'` 的消息，拼出其中的 `text` 块，按 `data/prompt.json` 的 `hints[].keywords` 做大小写不敏感子串匹配（命中多个只取第一个），命中则往 `decision.messages` 追加一条提示。提示正文原样取自 `prompt.json`，插件里不重复维护文案。
+- **去重**：按 Agent（`WeakMap<Agent, Set<MessageId>>`）记已提示过的 `message.id`，一个回合的多个 step 不会重复注入；同一条用户消息只提示一次。
 
 ## 运行数据
 
@@ -63,7 +73,7 @@
 ## 已知差异 / 限制
 
 1. DSH 没有 hook 进程协议：本插件是 Host 插件，不是 `hooks.json`；不要在 DSH 里装 ZCode 版插件。
-2. `git commit` 中文提醒（原 PostToolUse 的 systemMessage）v0.1 未实现；工作规范里仍保留该要求。
-3. UserPromptSubmit 的关键词提示（打包 / clean-home）v0.1 只保留常驻规范；动态提示留待后续用 `agent/pre-step` 实现。
-4. `apply_patch` 只按补丁头里的文件路径做保护检查，不解析补丁语义。
-5. 本插件只做治理；39 个领域技能（brainstorm / clean-home / mysql-expert 等）需另行提供 DSH 版 toolkit，本期未实现。
+2. `apply_patch` 只按补丁头里的文件路径做保护检查，不解析补丁语义。
+3. 提交提醒与关键词提示用的自定义 `source.kind` notice 消息在 Web UI 里的呈现已实机确认（临时仓库英文提交后，下一步可见 `⚠️ [wakita 规范] commit message 未检测到中文`）。
+4. **关键词提示只对真人 prompt 生效**：只认 `source.kind === 'user'` 的消息；子代理/跨会话消息的 source 是 `agent-message`（实测），不会触发提示——避免子代理之间互相注入领域提示。
+5. 本插件只做治理；39 个领域技能（brainstorm / clean-home / mysql-expert 等）由 `wakita-toolkit-dsh` 插件提供，需单独安装。
