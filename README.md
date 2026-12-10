@@ -1,6 +1,6 @@
 # wakita-plugins
 
-Wakita 自托管插件仓库：ZCode 与 Codex 各有独立的管控插件，共用领域技能库。
+Wakita 自托管插件仓库：ZCode、Codex、DSH 各有独立的管控插件，ZCode 与 Codex 共用领域技能库。
 
 ## 架构
 
@@ -8,10 +8,11 @@ Wakita 自托管插件仓库：ZCode 与 Codex 各有独立的管控插件，共
 wakita-plugins
 ├── wakita-governance（v3.0.0）：ZCode 操作检查、审计、工作规范与子智能体
 ├── wakita-for-codex（v1.0.0）：Codex 操作检查、审计、工作规范与子智能体
-└── wakita-toolkit（v1.10.0）：可与两者配合使用的通用领域技能库
+├── wakita-for-dsh（v0.1.0）：DSH 危险拦截、审计、工作规范、命令与四个角色 preset
+└── wakita-toolkit（v1.10.0）：可与 ZCode / Codex 配合使用的通用领域技能库
 ```
 
-三个插件独立安装；按使用的工具选择相应管控插件，领域技能库按需安装。
+四个插件独立安装；按使用的工具选择相应管控插件，领域技能库按需安装。
 
 ## 插件详情
 
@@ -107,6 +108,20 @@ Codex 专用插件，提供适配 Codex 的操作检查、审计、工作提醒�
 
 ---
 
+### wakita-for-dsh — DSH 管控插件
+
+DSH 专用插件。DSH 没有 `hooks.json` 进程协议，本插件是进程内 Host 插件，用 DSH 原生扩展点重写同一套能力：
+
+- 危险操作拦截：`ctx.tools.guard()`（审批之后仍必达）
+- 写操作审计：`tools/result` → `$DSH_HOME/wakita/audit.log`
+- 工作规范：`ctx.systemPrompt.section()` 常驻系统提示
+- `/audit`、`/lock`：原生斜杠命令
+- 四个角色：`wakita_scout` / `wakita_builder` / `wakita_auditor` / `wakita_ace`（agent preset + 委派工具）
+
+安装、验证与能力边界见 [DSH 安装与使用](docs/dsh-安装与使用.md)。本插件只做治理，不含 39 个领域技能（需单独的 DSH 版 toolkit，本期未实现）。
+
+---
+
 ### wakita-toolkit - 开发工具包
 
 #### 📚 内置 skill（39 个）
@@ -178,14 +193,19 @@ Codex 专用插件，提供适配 Codex 的操作检查、审计、工作提醒�
 
 在 Codex 的插件管理界面添加本仓库市场，找到并启用 `wakita-for-codex`。再按 [Codex 使用指南](docs/codex-子智能体方案.md)安装角色、检查钩子信任，并选择是否安装通用技能库。该插件带本地钩子，需在支持本地插件钩子的环境手动安装。
 
+### DSH：安装和使用
+
+在 DSH 插件页 **Add plugin** 选择 `plugins/wakita-for-dsh` 目录，安装并启用；或让模型调用 `plugin_manager install_bundle` 传该目录绝对路径。本地目录安装是 link 模式，改文件后在插件页重载即可生效。详见 [DSH 安装与使用](docs/dsh-安装与使用.md)。
+
 ## 目录结构
 
 ```text
 wakita-plugins/
-├── .claude-plugin/marketplace.json  # 仓库插件市场
+├── .claude-plugin/marketplace.json  # 仓库插件市场（ZCode）
 ├── plugins/
 │   ├── wakita-governance/          # ZCode 管控插件
 │   ├── wakita-for-codex/           # Codex 管控插件
+│   ├── wakita-for-dsh/             # DSH 管控插件
 │   └── wakita-toolkit/             # 通用领域技能库
 ├── docs/
 └── README.md

@@ -2,15 +2,15 @@
 
 ## 仓库用途
 
-ZCode 与 Codex 自托管插件仓库，提供 AI 开发工具的行为管控与领域知识注入。
+ZCode、Codex 与 DSH 自托管插件仓库，提供 AI 开发工具的行为管控与领域知识注入。
 
-**三插件架构**：ZCode 与 Codex 的管控插件分离，共用开发工具包，可独立安装、维护和开关。
+**四插件架构**：三个宿主（ZCode / Codex / DSH）的管控插件分离，ZCode 与 Codex 共用开发工具包，可独立安装、维护和开关。
 
 ## 目录结构
 
 ```
 wakita-plugins/
-├── .claude-plugin/marketplace.json   # marketplace 声明（注册三个插件）
+├── .claude-plugin/marketplace.json   # marketplace 声明（注册 ZCode 侧插件）
 ├── plugins/
 │   ├── wakita-governance/            # ZCode 管控核心（v3.0.0）
 │   │   ├── hooks/                    # PreToolUse / PostToolUse / UserPromptSubmit
@@ -19,6 +19,7 @@ wakita-plugins/
 │   │   ├── commands/                 # audit / lock / subagent-create 命令
 │   │   └── scripts/                  # inject-agent-model.py（ZCode）
 │   ├── wakita-for-codex/             # Codex 管控插件（v1.0.0）
+│   ├── wakita-for-dsh/               # DSH 管控插件（v0.1.0，Host 插件 + 角色 preset）
 │   └── wakita-toolkit/               # 开发工具包（v1.10.0）
 │       └── skills/                   # 39 个领域 skill（见下文）
 ├── docs/                             # 操作手册
@@ -67,7 +68,20 @@ wakita-plugins/
 
 Codex 专用插件，提供适配 Codex 的操作检查、审计、工作规范和角色管理。安装与使用见 `docs/codex-子智能体方案.md`；角色与钩子生效取决于当前 Codex 的权限、加载和信任状态。
 
-## 插件三：wakita-toolkit（开发工具包，v1.10.0）
+## 插件三：wakita-for-dsh（DSH 管控，v0.1.0）
+
+DSH 专用插件。DSH 的扩展模型是进程内 Host 插件（Cordis 插件），不是 `hooks.json`，因此用 `package.json` + `cordis.patch.yml` 声明，`index.js` 在 `apply()` 里注册：
+
+- 危险操作拦截：`ctx.tools.guard()`（同步、单调，审批之后仍必达）
+- 写操作审计：`tools/result` → `$DSH_HOME/wakita/audit.log`
+- 工作规范：`ctx.systemPrompt.section()` 常驻系统提示
+- `/audit`、`/lock`：`ctx.commands.register()`
+- `using-wakita`：`ctx.skills.register()`
+- 4 个角色：`@deepseek-ai/dsh-agent-preset` × 4 + `@deepseek-ai/dsh-tool-subagent` × 4（`wakita_scout` / `wakita_builder` / `wakita_auditor` / `wakita_ace`）
+
+角色正文、危险命令规则、工作规范、`using-wakita` 由 `scripts/sync-from-zcode.py` 从 `plugins/wakita-governance` 生成，不手改。安装与使用见 `docs/dsh-安装与使用.md`。本插件只做治理，不含 39 个领域技能（需单独的 DSH 版 toolkit，本期未实现）。
+
+## 插件四：wakita-toolkit（开发工具包，v1.10.0）
 
 领域 skill 集合，可按需独立开关。纯 skill 插件，不依赖外部 MCP 服务。
 
@@ -146,12 +160,16 @@ Codex 专用插件，提供适配 Codex 的操作检查、审计、工作规范�
 
 ## 文档
 
+- `docs/codex-子智能体方案.md` — Codex 安装与使用
+- `docs/dsh-安装与使用.md` — DSH 安装、验证与能力边界
+- `docs/dsh-适配方案.md` — DSH 扩展点能力映射（分析稿）
 - `docs/docker操作手册.md` — Docker 相关操作指南
 - `docs/git操作手册.md` — Git 操作指南
 
 ## 注意事项
 
-- 本仓库无标准构建系统（无 pyproject.toml / package.json）
+- 本仓库无标准构建系统（ZCode/Codex 插件无 pyproject.toml / package.json；DSH 插件自带 `package.json` 作为 bundle 清单）
 - `audit.log` 和 `rules.protected.json` 被 .gitignore 排除，仅本地生效
 - 所有修改必须命中 plugin 目录下的实际文件才能生效
 - 主分支为 `main`，禁止强制推送（由 PreToolUse hook 保障）
+- DSH 插件版本号以 `plugins/wakita-for-dsh/package.json` 为准，DSH 无 marketplace 自动检测，改完在插件页重载或重装
