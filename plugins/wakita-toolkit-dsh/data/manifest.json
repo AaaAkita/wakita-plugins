@@ -1,0 +1,278 @@
+{
+  "skills": [
+    {
+      "name": "ai-code-failure-modes",
+      "source": "plugins/wakita-toolkit/skills/ai-code-failure-modes",
+      "files": 1,
+      "sha256": "a3e864aef28a8f291a538d7fc36f2854301b2e82334c5a6259db9357a93f73b2",
+      "renamedFrom": null
+    },
+    {
+      "name": "brainstorm",
+      "source": "plugins/wakita-toolkit/skills/brainstorm",
+      "files": 1,
+      "sha256": "d31497ae881d5f442d2697e4392d4cc8321ac7bf74e6fb7e63946347da81d892",
+      "renamedFrom": null
+    },
+    {
+      "name": "canvas-interaction-space",
+      "source": "plugins/wakita-toolkit/skills/canvas-interaction-space",
+      "files": 1,
+      "sha256": "bfd2be473057e0d08dc3bc9a9214da6a740aa86697b7ca6cd144827eb1405f2d",
+      "renamedFrom": null
+    },
+    {
+      "name": "cd-deploy-verification",
+      "source": "plugins/wakita-toolkit/skills/cd-deploy-verification",
+      "files": 1,
+      "sha256": "dc96ede2edef0ab3a7824567ae05d017974726133513276b1aecdc41290cc8e6",
+      "renamedFrom": null
+    },
+    {
+      "name": "chinese-commit-messages",
+      "source": "plugins/wakita-toolkit/skills/chinese-commit-messages",
+      "files": 2,
+      "sha256": "36184b6e49c259ae32bc47df66afb8f0862a879ed9390a95bcae3eb207ae296c",
+      "renamedFrom": null
+    },
+    {
+      "name": "chinese-technical-writing",
+      "source": "plugins/wakita-toolkit/skills/chinese-technical-writing",
+      "files": 1,
+      "sha256": "a7398c6cbd0d9e77f11546551e8e977a293e48eba282b2b94c8368376fb044fa",
+      "renamedFrom": null
+    },
+    {
+      "name": "clean-home",
+      "source": "plugins/wakita-toolkit/skills/clean-home",
+      "files": 1,
+      "sha256": "9e2e98a8dd85f0126cad6d09c362e750e750c413172d55da6ec23f65ec8b4056",
+      "renamedFrom": null
+    },
+    {
+      "name": "code-annotation",
+      "source": "plugins/wakita-toolkit/skills/code-annotation",
+      "files": 1,
+      "sha256": "dc6849d6af0baa60696700efa1316c4a89663089be4b7851594b4a5ab3f5f1c6",
+      "renamedFrom": null
+    },
+    {
+      "name": "code-reuse-audit",
+      "source": "plugins/wakita-toolkit/skills/code-reuse-audit",
+      "files": 2,
+      "sha256": "aa683f1e10aa0d6d1d22be33d322d8eed065bb6dece20288b9b886e008d8882c",
+      "renamedFrom": null
+    },
+    {
+      "name": "code-structure-metrics",
+      "source": "plugins/wakita-toolkit/skills/code-structure-metrics",
+      "files": 1,
+      "sha256": "ae6cb60e8259aaeb0a4b3402a8936a6bacc36eee072f88ed89aa951f5e45aab4",
+      "renamedFrom": null
+    },
+    {
+      "name": "compose-cd-deploy-pitfalls",
+      "source": "plugins/wakita-toolkit/skills/compose-cd-deploy-pitfalls",
+      "files": 1,
+      "sha256": "9f257f9de0f208db4aa84fe36fbd731c03171aa7031a59c1d03db872a1734ea0",
+      "renamedFrom": null
+    },
+    {
+      "name": "config-sync-guard",
+      "source": "plugins/wakita-toolkit/skills/config-sync-guard",
+      "files": 1,
+      "sha256": "4edd6538c3358f419eb11e8557280ce5b7475c5aafa0112aa63eacce80795015",
+      "renamedFrom": null
+    },
+    {
+      "name": "display-source-normalization",
+      "source": "plugins/wakita-toolkit/skills/display-source-normalization",
+      "files": 1,
+      "sha256": "97766c6d911901c99d2c19ffd43a4f37dffcfe6890946c6ab6621e3142768b1f",
+      "renamedFrom": null
+    },
+    {
+      "name": "docker-compose-prod-default",
+      "source": "plugins/wakita-toolkit/skills/docker-compose-prod-default",
+      "files": 1,
+      "sha256": "a99d2c56796a708ddf3af0a6bc1d0d3e6ecf53537b99605f0b59c0db4319870e",
+      "renamedFrom": null
+    },
+    {
+      "name": "docker-expert",
+      "source": "plugins/wakita-toolkit/skills/docker-expert",
+      "files": 5,
+      "sha256": "d09021631c11bdfe252e3f6c544dc18984ec028a30ca9fb84aeec2670381afee",
+      "renamedFrom": null
+    },
+    {
+      "name": "external-integration-doc",
+      "source": "plugins/wakita-toolkit/skills/external-integration-doc",
+      "files": 1,
+      "sha256": "528e64911c1df2e09085471e33097b75252df252e04aceba60373414a5531882",
+      "renamedFrom": null
+    },
+    {
+      "name": "frontend-dashboard-layout-spec",
+      "source": "plugins/wakita-toolkit/skills/frontend-dashboard-layout-spec",
+      "files": 3,
+      "sha256": "cf200e120108edf9c3db9944f78ace4b4d142583fc76c1b73004370aa6b61211",
+      "renamedFrom": null
+    },
+    {
+      "name": "frontend-design-system-audit",
+      "source": "plugins/wakita-toolkit/skills/frontend-design-system-audit",
+      "files": 1,
+      "sha256": "27740083ad8f2a7e3d439b92ea2d2f9ad91ee462a4ab1c43eee4af2a7c68ac95",
+      "renamedFrom": null
+    },
+    {
+      "name": "idempotent-migration",
+      "source": "plugins/wakita-toolkit/skills/idempotent-migration",
+      "files": 1,
+      "sha256": "99cbb98e2f9f8c33a1acd7eea674727093933d4ba47d36d4da2ba2dc29ec7da8",
+      "renamedFrom": null
+    },
+    {
+      "name": "maxscript-pitfalls",
+      "source": "plugins/wakita-toolkit/skills/maxscript-pitfalls",
+      "files": 2,
+      "sha256": "b22259df82f3af9431b9c0423524ceec215f0f432f0024d46638154396a24a5b",
+      "renamedFrom": null
+    },
+    {
+      "name": "mysql-binlog-recovery",
+      "source": "plugins/wakita-toolkit/skills/mysql-binlog-recovery",
+      "files": 1,
+      "sha256": "36342ddd4e1f3a757be72a270d0ab85a8066779bbd283992af605f367b699bb7",
+      "renamedFrom": null
+    },
+    {
+      "name": "mysql-expert",
+      "source": "plugins/wakita-toolkit/skills/mysql-expert",
+      "files": 1,
+      "sha256": "36443e392d957372cc6e1e7dd5b88f8239d953e906b3e9cb8c8324272dcd2823",
+      "renamedFrom": null
+    },
+    {
+      "name": "one-way-sync-antipattern",
+      "source": "plugins/wakita-toolkit/skills/one-way-sync-antipattern",
+      "files": 1,
+      "sha256": "83af4f2436329a1a5a8c799ae8c257fc8ab9d1475c70e46f5f46d1af66a39dcd",
+      "renamedFrom": null
+    },
+    {
+      "name": "operate-through-channels",
+      "source": "plugins/wakita-toolkit/skills/operate-through-channels",
+      "files": 1,
+      "sha256": "ff0c35099114590575c04e9c04dd063339074b5d28e05092371f52a610bc9ec7",
+      "renamedFrom": null
+    },
+    {
+      "name": "param-refactor-semantic-audit",
+      "source": "plugins/wakita-toolkit/skills/param-refactor-semantic-audit",
+      "files": 1,
+      "sha256": "5b38b1d22477148cfa629564dd7aed2fd97f26b7fd0a1083a6aba9988078102c",
+      "renamedFrom": null
+    },
+    {
+      "name": "playwright-cookie-injection-pitfalls",
+      "source": "plugins/wakita-toolkit/skills/playwright-cookie-injection-pitfalls",
+      "files": 1,
+      "sha256": "d48274c40569ca5c212db760eb1c36a983886fef5941855888704036f1f75091",
+      "renamedFrom": null
+    },
+    {
+      "name": "production-config-sync",
+      "source": "plugins/wakita-toolkit/skills/production-config-sync",
+      "files": 1,
+      "sha256": "c0cd5ebb7ef4b08ec720933acc1379299e132c2f650536026a2de38aef5256d8",
+      "renamedFrom": null
+    },
+    {
+      "name": "project-baseline",
+      "source": "plugins/wakita-toolkit/skills/project-baseline",
+      "files": 2,
+      "sha256": "4ebeec1be133e6e4facd9f1e9793cdf6f8f8ef1362a8681331316c38410547d9",
+      "renamedFrom": null
+    },
+    {
+      "name": "project-compliance-check",
+      "source": "plugins/wakita-toolkit/skills/project-compliance-check",
+      "files": 3,
+      "sha256": "42edc249fec9b24aabbbe35fbed2653f9e09af2538c1875874b56b926d23be41",
+      "renamedFrom": null
+    },
+    {
+      "name": "pyinstaller-packaging",
+      "source": "plugins/wakita-toolkit/skills/pyinstaller-packaging",
+      "files": 5,
+      "sha256": "0a75e35576628ab22e0378665f08a8c0db26626a863f57f329463ae1c7200fbd",
+      "renamedFrom": null
+    },
+    {
+      "name": "robust-architecture",
+      "source": "plugins/wakita-toolkit/skills/robust-architecture",
+      "files": 2,
+      "sha256": "3e40004670f4a2c258fa09259aa53ecb892a52d75b9df9a7d0a364140fd3d169",
+      "renamedFrom": null
+    },
+    {
+      "name": "root-cause-no-patch",
+      "source": "plugins/wakita-toolkit/skills/root-cause-no-patch",
+      "files": 1,
+      "sha256": "c25fb59eb5bbba4380b2fbaf22f745e0927d1ad859f7efc7b77d5538d231b24e",
+      "renamedFrom": null
+    },
+    {
+      "name": "schema-migration-convergence",
+      "source": "plugins/wakita-toolkit/skills/schema-migration-convergence",
+      "files": 7,
+      "sha256": "496314070878c83c677535933ab815ceeded1277b840c328b499894eece8b844",
+      "renamedFrom": null
+    },
+    {
+      "name": "silent-failure-audit",
+      "source": "plugins/wakita-toolkit/skills/silent-failure-audit",
+      "files": 1,
+      "sha256": "d1b5ac208542f395ce3c633fe999ac6d847bd93b9c346c4d2137d3bb7295058b",
+      "renamedFrom": null
+    },
+    {
+      "name": "spec-alignment-review",
+      "source": "plugins/wakita-toolkit/skills/spec-alignment-review",
+      "files": 1,
+      "sha256": "172bb6869eb5e7e2211d060efe9700f02751b9a35aba66f4fc6771f088c60fed",
+      "renamedFrom": null
+    },
+    {
+      "name": "taxonomy-normalization",
+      "source": "plugins/wakita-toolkit/skills/taxonomy-normalization",
+      "files": 1,
+      "sha256": "8880c02d7030ff7ee46a7ded1ce55d02750dda316641962ef8a51984fb0c0464",
+      "renamedFrom": null
+    },
+    {
+      "name": "test-quality-principles",
+      "source": "plugins/wakita-toolkit/skills/test-quality-principles",
+      "files": 1,
+      "sha256": "882e7a798fa57150c82de9189b08fc5ae338aea09d0bd0ae84d7aa0f9e421cd5",
+      "renamedFrom": null
+    },
+    {
+      "name": "vue2-elementui-standards",
+      "source": "plugins/wakita-toolkit/skills/vue2-elementui-standards",
+      "files": 1,
+      "sha256": "4fe56cd8e92f6979a75d2c68aa0f60e70110938c58dd73935383e673ddbe85b6",
+      "renamedFrom": null
+    },
+    {
+      "name": "zcode-plugin-creator",
+      "source": "plugins/wakita-toolkit/skills/plugin-creator",
+      "files": 10,
+      "sha256": "078b321a88052ac700b6833d8e8ec01e4c9618bc2e09cf18dd3cc44bd707d9a1",
+      "renamedFrom": "plugin-creator"
+    }
+  ],
+  "generatedAt": "2026-12-10T03:47:59+00:00"
+}

@@ -4,7 +4,7 @@
 
 ZCode、Codex 与 DSH 自托管插件仓库，提供 AI 开发工具的行为管控与领域知识注入。
 
-**四插件架构**：三个宿主（ZCode / Codex / DSH）的管控插件分离，ZCode 与 Codex 共用开发工具包，可独立安装、维护和开关。
+**五插件架构**：三个宿主（ZCode / Codex / DSH）的管控插件分离；ZCode 与 Codex 共用开发工具包，DSH 另有自己的技能包（Host 插件形态不同，不能共用清单），可独立安装、维护和开关。
 
 ## 目录结构
 
@@ -19,9 +19,10 @@ wakita-plugins/
 │   │   ├── commands/                 # audit / lock / subagent-create 命令
 │   │   └── scripts/                  # inject-agent-model.py（ZCode）
 │   ├── wakita-for-codex/             # Codex 管控插件（v1.0.0）
-│   ├── wakita-for-dsh/               # DSH 管控插件（v0.1.0，Host 插件 + 角色 preset）
-│   └── wakita-toolkit/               # 开发工具包（v1.10.0）
-│       └── skills/                   # 39 个领域 skill（见下文）
+│   ├── wakita-for-dsh/               # DSH 管控插件（v0.2.0，Host 插件 + 角色 preset）
+│   ├── wakita-toolkit/               # 开发工具包（v1.10.0，ZCode/Codex 共用）
+│   │   └── skills/                   # 39 个领域 skill（见下文）
+│   └── wakita-toolkit-dsh/           # DSH 技能包（v0.1.0，39 个领域 skill 的 DSH 版）
 ├── docs/                             # 操作手册
 └── AGENTS.md
 ```
@@ -68,20 +69,30 @@ wakita-plugins/
 
 Codex 专用插件，提供适配 Codex 的操作检查、审计、工作规范和角色管理。安装与使用见 `docs/codex-子智能体方案.md`；角色与钩子生效取决于当前 Codex 的权限、加载和信任状态。
 
-## 插件三：wakita-for-dsh（DSH 管控，v0.1.0）
+## 插件三：wakita-for-dsh（DSH 管控，v0.2.0）
 
 DSH 专用插件。DSH 的扩展模型是进程内 Host 插件（Cordis 插件），不是 `hooks.json`，因此用 `package.json` + `cordis.patch.yml` 声明，`index.js` 在 `apply()` 里注册：
 
 - 危险操作拦截：`ctx.tools.guard()`（同步、单调，审批之后仍必达）
 - 写操作审计：`tools/result` → `$DSH_HOME/wakita/audit.log`
 - 工作规范：`ctx.systemPrompt.section()` 常驻系统提示
+- 提交规范提醒：`tools/post-execute` → `git commit` 无中文时追加 notice（不阻断）
+- 关键词提示：`agent/pre-step` → 命中打包 / 清理房间等关键词时追加领域提示
 - `/audit`、`/lock`：`ctx.commands.register()`
 - `using-wakita`：`ctx.skills.register()`
 - 4 个角色：`@deepseek-ai/dsh-agent-preset` × 4 + `@deepseek-ai/dsh-tool-subagent` × 4（`wakita_scout` / `wakita_builder` / `wakita_auditor` / `wakita_ace`）
 
-角色正文、危险命令规则、工作规范、`using-wakita` 由 `scripts/sync-from-zcode.py` 从 `plugins/wakita-governance` 生成，不手改。安装与使用见 `docs/dsh-安装与使用.md`。本插件只做治理，不含 39 个领域技能（需单独的 DSH 版 toolkit，本期未实现）。
+角色正文、危险命令规则、工作规范、`using-wakita` 由 `scripts/sync-from-zcode.py` 从 `plugins/wakita-governance` 生成，不手改。安装与使用见 `docs/dsh-安装与使用.md`。本插件只做治理，39 个领域技能由插件四 `wakita-toolkit-dsh` 提供。
 
-## 插件四：wakita-toolkit（开发工具包，v1.10.0）
+## 插件四：wakita-toolkit-dsh（DSH 技能包，v0.1.0）
+
+把 `plugins/wakita-toolkit/skills/` 的 39 个领域 skill 搬进 DSH：`index.js` 在 `apply()` 里遍历包内 `skills/` 逐条 `ctx.skills.register()`，资源目录（`references/`、`scripts/`）随包分发、可按路径读取。
+
+- 产物由 `scripts/sync-from-toolkit.py` 从 `plugins/wakita-toolkit/skills/` 生成（不手改）：复制 39 个技能、`when_to_use` → `whenToUse`（15 个）、`plugin-creator` → `zcode-plugin-creator`（平台限定，避免在 DSH 插件任务里误导）；实测 11 个技能带资源，共 32 个资源文件。
+- 与 `wakita-toolkit`（ZCode/Codex 版）同源但形态不同：ZCode 读 `.claude-plugin` 协议；DSH 必须走 Host 插件注册（`package.json` + `cordis.patch.yml`），两者改一处要跑各自的同步脚本。
+- 安装与验证见 `docs/dsh-安装与使用.md`；维护见 `plugins/wakita-toolkit-dsh/README.md`。
+
+## 插件五：wakita-toolkit（开发工具包，v1.10.0）
 
 领域 skill 集合，可按需独立开关。纯 skill 插件，不依赖外部 MCP 服务。
 
@@ -172,4 +183,4 @@ DSH 专用插件。DSH 的扩展模型是进程内 Host 插件（Cordis 插件�
 - `audit.log` 和 `rules.protected.json` 被 .gitignore 排除，仅本地生效
 - 所有修改必须命中 plugin 目录下的实际文件才能生效
 - 主分支为 `main`，禁止强制推送（由 PreToolUse hook 保障）
-- DSH 插件版本号以 `plugins/wakita-for-dsh/package.json` 为准，DSH 无 marketplace 自动检测，改完在插件页重载或重装
+- DSH 插件版本号以各自 `package.json` 为准（`plugins/wakita-for-dsh/`、`plugins/wakita-toolkit-dsh/`），DSH 无 marketplace 自动检测，改完在插件页重载或重装

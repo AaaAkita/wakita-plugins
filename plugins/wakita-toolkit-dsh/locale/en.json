@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wakita toolkit for DSH",
+    "description": "Registers the 39 wakita domain skills (brainstorm, clean-home, mysql-expert and others) into DSH as a plugin bundle you can install and disable.",
+    "detail": "docs/DETAIL.md"
+  }
+}
