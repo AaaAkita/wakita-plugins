@@ -24,6 +24,8 @@ wakita-plugins/
 │   │   └── skills/                   # 39 个领域 skill（见下文）
 │   └── wakita-toolkit-for-dsh/       # DSH 技能包（v0.1.0，39 个领域 skill 的 DSH 版）
 ├── docs/                             # 操作手册
+├── scripts/build-market-index.mjs    # 生成 DSH 插件市场索引 index.json
+├── index.json                        # DSH 插件市场索引（生成物，随仓库发布）
 └── AGENTS.md
 ```
 
@@ -184,3 +186,4 @@ DSH 专用插件。DSH 的扩展模型是进程内 Host 插件（Cordis 插件�
 - 所有修改必须命中 plugin 目录下的实际文件才能生效
 - 主分支为 `main`，禁止强制推送（由 PreToolUse hook 保障）
 - DSH 插件版本号以各自 `package.json` 为准（`plugins/wakita-governance-for-dsh/`、`plugins/wakita-toolkit-for-dsh/`），DSH 无 marketplace 自动检测，改完在插件页重载或重装
+- 仓库根 `index.json` 是 DSH 插件市场索引（只列 DSH bundle）：改插件版本或 icon 后必须重跑 `node scripts/build-market-index.mjs` 并提交，否则市场里仍指旧 commit

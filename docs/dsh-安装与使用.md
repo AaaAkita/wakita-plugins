@@ -75,6 +75,40 @@ plugin_manager install_bundle E:\software\wakita-plugins\plugins\wakita-toolkit-
 
 修改 ZCode 侧技能后，重跑同步脚本再在插件页重载 `wakita-toolkit-for-dsh`。
 
+## 插件库（市场索引）
+
+本仓库根目录的 `index.json` 是 DSH 插件市场索引（format 1），把仓库添加为市场源后，可在 **Settings → Discover** 里浏览、安装、升级，不用每次手动填本地目录。
+
+推荐的市场源（Git 索引，Host 读取默认分支根目录的 `index.json`）：
+
+```text
+git+ssh://git@github.com/AaaAkita/wakita-plugins.git
+```
+
+添加方式二选一：
+
+1. DSH 的设置页 → Discover / 插件市场 → 添加索引源，粘贴上面的地址；
+2. 写进 profile 的 `cordis.patch.yml`（本仓库当前采用这种方式）：
+
+```yaml
+- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+  config:
+    indexes:
+      - "git+ssh://git@github.com/AaaAkita/wakita-plugins.git"
+```
+
+索引里只列 **DSH 能装的 bundle**（`wakita-governance-for-dsh`、`wakita-toolkit-for-dsh`）。ZCode / Codex 插件不是 DSH bundle，装不进来，所以不列——它们在各自宿主里按各自的市场/插件页安装。
+
+维护：改过插件版本或 icon 后重新生成索引并提交（安装源固定到生成时的 HEAD commit，不重跑就装不到新版本）：
+
+```bash
+node scripts/build-market-index.mjs      # 默认用当前 HEAD 作为安装 commit
+git add index.json && git commit -m "chore(market): 更新插件市场索引"
+```
+
+索引格式由 DSH 的 `@deepseek-ai/dsh-plugin-market-index` 校验；图标内联为 data URL（Git 索引不接受相对路径），单个图标上限 32 KiB。
+
 ## 修改与排障
 
 角色正文、规则、规范、`using-wakita` 由脚本从 `plugins/wakita-governance` 生成；技能产物从 `plugins/wakita-toolkit/skills/` 生成：
