@@ -109,6 +109,12 @@ git add index.json && git commit -m "chore(market): 更新插件市场索引"
 
 索引格式由 DSH 的 `@deepseek-ai/dsh-plugin-market-index` 校验；图标内联为 data URL（Git 索引不接受相对路径），单个图标上限 32 KiB。
 
+**受限网络**：索引源可以用 `git+ssh`，但市场的安装动作固定用 `git+https` 克隆。如果本机到 github 的 443 不稳定（TLS 被重置/超时），安装会偶发失败；一次性把 https 改走 SSH 即可（本机已完成这一步）：
+
+```powershell
+git config --global url."git@github.com:".insteadOf "https://github.com/"
+```
+
 ## 修改与排障
 
 角色正文、规则、规范、`using-wakita` 由脚本从 `plugins/wakita-governance` 生成；技能产物从 `plugins/wakita-toolkit/skills/` 生成：
