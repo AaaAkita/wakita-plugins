@@ -17,7 +17,7 @@ DSH 的扩展模型是**进程内 Host 插件**，不是 ZCode/Codex 的外部�
 
 ## 安装
 
-前置：DSH `0.2.3-alpha.2`（`engines.dsh` 已锁 `^0.2.3-alpha.2`）。本地目录安装需要 Full access 或审批。
+前置：DSH `0.2.3-alpha.2` 及以上（`engines.dsh` 声明 `>=0.2.3-alpha.2`；0.2.2 及以前不支持）。本地目录安装需要 Full access 或审批。
 
 1. 打开 DSH → **Plugins** → **Add plugin**
 2. 选择本目录 `plugins/wakita-governance-for-dsh`

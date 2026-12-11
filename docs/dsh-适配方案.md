@@ -27,7 +27,7 @@
 
 | 事实 | 值 | 来源 |
 |------|-----|------|
-| DSH 版本 | `0.2.3-alpha.2`（prerelease，锁定 `^0.2.3-alpha.2`） | `cordis_inspect` Host `Runtime.getVersion` |
+| DSH 版本 | `0.2.3-alpha.2`（实测基线；`engines.dsh` 现声明 `>=0.2.3-alpha.2`，0.2.2 及以前不支持） | `cordis_inspect` Host `Runtime.getVersion` |
 | profile | `desktop`（`DSH_HOME=C:\Users\Administrator\.dsh`） | 环境变量 `DSH_PROFILE` / `DSH_HOME` |
 | 当前默认 agent preset | `standard`（`agent-preset-registry.default`） | profile `cordis.patch.yml:113-117` |
 | 当前权限预设 | `danger-full-access` / approval `never`（拦截必须自带硬保证） | profile `cordis.patch.yml:13-26` |
@@ -357,7 +357,7 @@ ctx.commands.register({
 |----|-------|-----|
 | 元数据 | `.claude-plugin/plugin.json` + `marketplace.json` | `package.json`：`name`/`version`/`private`/`type: module`/`exports`/`dsh.bundle.patch`；`engines.dsh` 锁版本 |
 | 安装 | `/plugin install`、`zcode plugin add` | Plugin Manager「Add plugin」选本地目录，或 `plugin_manager install_bundle`（本地目录为 link） |
-| 期望版本声明 | 无 | `"engines": { "dsh": "^0.2.3-alpha.2" }`（以运行版本为准，prerelease 必须原样带后缀） |
+| 期望版本声明 | 无 | `"engines": { "dsh": ">=0.2.3-alpha.2" }`（0.2.3 起全部放行，含 0.3.x；0.2.2 及以前拒绝） |
 | 更新检测 | marketplace description 版本比对 | 无 marketplace 自动检测；重装/更新 bundle，或在插件页操作（实验性 plugin market index 可后续接入） |
 | 缓存破坏 | `+zcode.<cachebuster>` | 不需要；本地目录安装改文件后，`set_plugin enabled:true` 触发重组（HMR） |
 | 展示 | `interface.composerIcon`/`logo` | `locale/*.json` 的 `meta.title`/`meta.description`/`meta.detail` + `./icon` 导出；`files` 列全 |
@@ -377,7 +377,7 @@ ctx.commands.register({
     "./icon": "./icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
-  "engines": { "dsh": "^0.2.3-alpha.2" },
+  "engines": { "dsh": ">=0.2.3-alpha.2" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "files": ["index.js", "restrict.mjs", "rules.json", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"]
 }
@@ -435,7 +435,7 @@ ctx.commands.register({
 | # | 风险/未验证 | 影响 | 缓解 |
 |---|------------|------|------|
 | 1 | `PostToolDecision`/命令 handler 的字段形状仅来自 `cordis_inspect` 签名与文档，未读源码 | Phase 1 返工 | Phase 0 先读源码 |
-| 2 | DSH 处于 alpha（0.2.3-alpha.2），API/事件可能变 | bundle 失效 | `engines.dsh` 锁 `^0.2.3-alpha.2`；升级后重跑验证清单 |
+| 2 | DSH 处于 alpha，API/事件可能变 | bundle 失效 | `engines.dsh` 声明 `>=0.2.3-alpha.2`（0.2.2 及以前拒绝；0.3.0-alpha.1 已实测核心扩展点可用）；升级后重跑验证清单 |
 | 3 | 只读角色非硬约束（preset 无沙箱开关） | scout/auditor 理论上可写 | 工具裁剪 + persona 约束；必要时要求该会话用只读权限预设；自研工具代理成本高 |
 | 4 | 4 个委派工具常驻工具目录 | 每个会话多 4 个工具 schema 的 token | 可改为单工具 + `allowedAgentPresets`；或按需安装 |
 | 5 | 角色 preset 正文需在 patch 里重复（与 templates 双份） | 正文漂移 | 生成脚本 + CI 校验一致 |
