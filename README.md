@@ -8,9 +8,9 @@ Wakita 自托管插件仓库：ZCode、Codex、DSH 各有独立的管控插件�
 wakita-plugins
 ├── wakita-governance（v3.0.0）：ZCode 操作检查、审计、工作规范与子智能体
 ├── wakita-governance-for-codex（v1.0.0）：Codex 操作检查、审计、工作规范与子智能体
-├── wakita-governance-for-dsh（v0.2.0）：DSH 危险拦截、审计、工作规范、命令、提交/关键词提醒与四个角色 preset
+├── wakita-governance-for-dsh（v0.2.1）：DSH 危险拦截、审计、工作规范、命令、提交/关键词提醒与四个角色 preset
 ├── wakita-toolkit（v1.10.0）：ZCode / Codex 使用的通用领域技能库
-└── wakita-toolkit-for-dsh（v0.1.0）：DSH 版领域技能包（39 个 skill 随插件注册）
+└── wakita-toolkit-for-dsh（v0.1.1）：DSH 版领域技能包（39 个 skill 随插件注册）
 ```
 
 五个插件独立安装；按使用的工具选择相应管控插件，领域技能库按需安装。

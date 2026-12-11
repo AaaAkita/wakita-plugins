@@ -1,6 +1,6 @@
 {
   "name": "wakita-toolkit-for-dsh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "wakita 开发工具包（DSH 版）：把 wakita-toolkit 的 39 个领域技能注册进 DSH，随插件安装/启停。",

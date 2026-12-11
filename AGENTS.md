@@ -19,10 +19,10 @@ wakita-plugins/
 │   │   ├── commands/                 # audit / lock / subagent-create 命令
 │   │   └── scripts/                  # inject-agent-model.py（ZCode）
 │   ├── wakita-governance-for-codex/  # Codex 管控插件（v1.0.0）
-│   ├── wakita-governance-for-dsh/    # DSH 管控插件（v0.2.0，Host 插件 + 角色 preset）
+│   ├── wakita-governance-for-dsh/    # DSH 管控插件（v0.2.1，Host 插件 + 角色 preset）
 │   ├── wakita-toolkit/               # 开发工具包（v1.10.0，ZCode/Codex 共用）
 │   │   └── skills/                   # 39 个领域 skill（见下文）
-│   └── wakita-toolkit-for-dsh/       # DSH 技能包（v0.1.0，39 个领域 skill 的 DSH 版）
+│   └── wakita-toolkit-for-dsh/       # DSH 技能包（v0.1.1，39 个领域 skill 的 DSH 版）
 ├── docs/                             # 操作手册
 ├── scripts/build-market-index.mjs    # 生成 DSH 插件市场索引 index.json
 ├── index.json                        # DSH 插件市场索引（生成物，随仓库发布）
@@ -71,7 +71,7 @@ wakita-plugins/
 
 Codex 专用插件，提供适配 Codex 的操作检查、审计、工作规范和角色管理。安装与使用见 `docs/codex-子智能体方案.md`；角色与钩子生效取决于当前 Codex 的权限、加载和信任状态。
 
-## 插件三：wakita-governance-for-dsh（DSH 管控，v0.2.0）
+## 插件三：wakita-governance-for-dsh（DSH 管控，v0.2.1）
 
 DSH 专用插件。DSH 的扩展模型是进程内 Host 插件（Cordis 插件），不是 `hooks.json`，因此用 `package.json` + `cordis.patch.yml` 声明，`index.js` 在 `apply()` 里注册：
 
@@ -86,7 +86,7 @@ DSH 专用插件。DSH 的扩展模型是进程内 Host 插件（Cordis 插件�
 
 角色正文、危险命令规则、工作规范、`using-wakita` 由 `scripts/sync-from-zcode.py` 从 `plugins/wakita-governance` 生成，不手改。安装与使用见 `docs/dsh-安装与使用.md`。本插件只做治理，39 个领域技能由插件四 `wakita-toolkit-for-dsh` 提供。
 
-## 插件四：wakita-toolkit-for-dsh（DSH 技能包，v0.1.0）
+## 插件四：wakita-toolkit-for-dsh（DSH 技能包，v0.1.1）
 
 把 `plugins/wakita-toolkit/skills/` 的 39 个领域 skill 搬进 DSH：`index.js` 在 `apply()` 里遍历包内 `skills/` 逐条 `ctx.skills.register()`，资源目录（`references/`、`scripts/`）随包分发、可按路径读取。
 
