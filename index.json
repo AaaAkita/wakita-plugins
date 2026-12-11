@@ -54,12 +54,12 @@
       },
       "versions": [
         {
-          "version": "0.2.0",
-          "publishTimestamp": 1797003748,
+          "version": "0.2.1",
+          "publishTimestamp": 1797004568,
           "source": {
             "type": "git",
             "url": "https://github.com/AaaAkita/wakita-plugins",
-            "commit": "10e77d8198278f2d8107fce5dd25875534a17b9d",
+            "commit": "b6f41604296df3c314d3b000b2cc14fa77e49ba9",
             "path": "plugins/wakita-governance-for-dsh"
           },
           "engines": {
@@ -95,12 +95,12 @@
       },
       "versions": [
         {
-          "version": "0.1.0",
-          "publishTimestamp": 1797003748,
+          "version": "0.1.1",
+          "publishTimestamp": 1797004568,
           "source": {
             "type": "git",
             "url": "https://github.com/AaaAkita/wakita-plugins",
-            "commit": "10e77d8198278f2d8107fce5dd25875534a17b9d",
+            "commit": "b6f41604296df3c314d3b000b2cc14fa77e49ba9",
             "path": "plugins/wakita-toolkit-for-dsh"
           },
           "engines": {
